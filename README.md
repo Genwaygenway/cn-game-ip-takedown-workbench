@@ -77,7 +77,7 @@ MCP 配置示例（Claude Code / Codex / Antigravity / Cursor）：
 环境要求：Node.js `>= 22.13`（推荐 **Node 24 LTS**，内置 `node:sqlite`，零外部数据库、零 Docker、零 C++ 原生编译依赖）。
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/Genwaygenway/cn-game-ip-takedown-workbench.git
 cd cn-game-ip-takedown-workbench
 npm install
 npm run dev
