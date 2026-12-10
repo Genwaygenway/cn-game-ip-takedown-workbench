@@ -35,7 +35,30 @@
 - **内置版本化中国法条库**：按权利与侵权事实按需选用《民法典》第 1195/1196 条、《信息网络传播权保护条例》第 14–17 条、《商标法》第 57 条及 **2025 年 10 月 15 日施行的《反不正当竞争法》第 7 条**。
 - **安全发信保护**：离线 Dry-run、强制替换所有 To/CC/BCC 的白名单测试发信、本机 AES-256-GCM 加密 SMTP 凭证、发信前最终摘要核对弹窗、SMTP 中断自动标记 `UNCERTAIN` 锁定防重复发函。
 
-### 4. 三套独立状态机与完整跟进闭环
+### 4. 海外首发无国内软著/版号游戏专项支持
+- 依据**《伯尔尼公约》**及中国《著作权法》第 2 条、第 12 条（作品自动保护原则），支持海外独立游戏与出海产品在**无国内软著、无国内版号**的情况下发起境内维权：
+  - 支持海外公司/个人主体建档与 `OVERSEAS_FIRST_PUBLICATION`（海外首发/自动著作权）及海外登记证；
+  - 支持上传 Steamworks / App Store Connect / Google Play 后台首发截图、创作底稿与源码 Git 时间线；
+  - 案件拆组时自动匹配《伯尔尼公约》法条与**海外首发游戏专用下架通知函模板**。
+
+### 5. AI Agent / MCP 自动化接入（85% 自动完成 + 15% 人工拍板）
+内置零额外依赖的标准 Stdio **MCP Server**（[server/mcp.ts](./server/mcp.ts)）与即插即用 Agent Skill（[skills/game-ip-takedown/SKILL.md](./skills/game-ip-takedown/SKILL.md)）：
+- AI 可直接根据一句话与截图路径，自动完成：**检索 57 条业务线 → 建档 → 建案与导入证据 → 按平台拆组隔离 → 离线导出全套 PDF / `.eml` / `.zip` 材料包**。
+- **硬性安全护栏**：正式发信工具 `send_approved_email(mode="real")` 强制校验 `human_approved: true` 与 `expected_payload_hash`，防止 AI 在未获权利人审阅确认前擅自发出法律通知函。
+
+MCP 配置示例（Claude Code / Codex / Antigravity / Cursor）：
+```json
+{
+  "mcpServers": {
+    "cn-game-ip-takedown": {
+      "command": "node",
+      "args": ["<项目绝对路径>/dist/server/server/mcp.js"]
+    }
+  }
+}
+```
+
+### 6. 三套独立状态机与完整跟进闭环
 - 严格区分：**提交状态**（SMTP 已接收 ≠ 平台受理）、**平台处理状态**、**目标线上复核状态**（单次 404 ≠ 维权成功）。
 - 一键切换引用原工单号的**补正函 / 催办函 / 撤回函 / 反通知异议回应函**；收到反通知自动阻断盲目重发。
 - 支持 SQLite `VACUUM INTO` + 全量证据文件 SHA-256 一致性备份与校验恢复。

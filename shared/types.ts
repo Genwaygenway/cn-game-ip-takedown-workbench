@@ -106,13 +106,15 @@ export const FACT_TYPE_LABELS: Record<InfringementFactType, string> = {
   CHEAT_PRIVATE_SERVER: '私服/破解版/外挂分发',
 };
 
-// 权利类型（版号、软著、商标、美术著作权独立管理，不混淆）
+// 权利类型（版号、软著、商标、美术著作权及海外自动著作权独立管理，不混淆）
 export type RightType =
-  | 'SOFTWARE_COPYRIGHT'    // 计算机软件著作权（软著）
-  | 'ART_AUDIO_COPYRIGHT'   // 美术/文字/音乐/视听作品著作权
-  | 'TRADEMARK'             // 注册商标专用权
-  | 'GAME_ISBN_APPROVAL'    // 游戏版号（出版运营资质，不等同全部版权）
-  | 'ANTI_UNFAIR_COMPETITION'; // 具有一定影响的标识/反不正当竞争权益
+  | 'SOFTWARE_COPYRIGHT'         // 计算机软件著作权（软著）
+  | 'ART_AUDIO_COPYRIGHT'        // 美术/文字/音乐/视听作品著作权
+  | 'TRADEMARK'                  // 注册商标专用权
+  | 'GAME_ISBN_APPROVAL'         // 游戏版号（出版运营资质，不等同全部版权）
+  | 'ANTI_UNFAIR_COMPETITION'    // 具有一定影响的标识/反不正当竞争权益
+  | 'OVERSEAS_FIRST_PUBLICATION' // 海外首发/自动著作权（伯尔尼公约，无需国内软著/版号）
+  | 'OVERSEAS_REGISTRATION';     // 海外版权/商标登记证（USCO/USPTO/EUIPO/马德里等）
 
 export const RIGHT_TYPE_LABELS: Record<RightType, string> = {
   SOFTWARE_COPYRIGHT: '计算机软件著作权（软著）',
@@ -120,22 +122,30 @@ export const RIGHT_TYPE_LABELS: Record<RightType, string> = {
   TRADEMARK: '注册商标专用权',
   GAME_ISBN_APPROVAL: '游戏版号（资质证明）',
   ANTI_UNFAIR_COMPETITION: '有一定影响的标识/竞争权益',
+  OVERSEAS_FIRST_PUBLICATION: '海外首发/自动著作权（伯尔尼公约，无国内软著）',
+  OVERSEAS_REGISTRATION: '海外版权/商标登记证（USCO/USPTO/EUIPO等）',
 };
 
 // 证据类型
 export type EvidenceKind =
-  | 'BUSINESS_LICENSE'      // 营业执照/主体身份证明
-  | 'POWER_OF_ATTORNEY'     // 授权委托书/维权授权链
-  | 'RIGHT_CERTIFICATE'     // 软著/著作权证/商标证/版号
-  | 'COMPARISON_TABLE'      // 侵权比对表
-  | 'SCREENSHOT_CAPTURE'    // 侵权页面截图/录屏存证
-  | 'PACKAGE_METADATA'      // 侵权包体/签名/MD5说明
+  | 'BUSINESS_LICENSE'       // 营业执照/主体身份证明
+  | 'OVERSEAS_ENTITY_CERT'   // 海外主体注册证明/护照及中文译文
+  | 'POWER_OF_ATTORNEY'      // 授权委托书/维权授权链
+  | 'RIGHT_CERTIFICATE'      // 软著/著作权证/商标证/版号
+  | 'OVERSEAS_STORE_BACKEND' // 海外商店开发者后台首发截图（Steam/App Store/Google Play）
+  | 'CREATION_SOURCE_PROOF'  // 创作底稿/源码Git提交时间线证明
+  | 'COMPARISON_TABLE'       // 侵权比对表
+  | 'SCREENSHOT_CAPTURE'     // 侵权页面截图/录屏存证
+  | 'PACKAGE_METADATA'       // 侵权包体/签名/MD5说明
   | 'OTHER';
 
 export const EVIDENCE_KIND_LABELS: Record<EvidenceKind, string> = {
   BUSINESS_LICENSE: '营业执照/身份证明',
+  OVERSEAS_ENTITY_CERT: '海外公司注册证/护照（可附中文译文）',
   POWER_OF_ATTORNEY: '授权委托书/授权链',
-  RIGHT_CERTIFICATE: '权属证书（软著/商标/版号）',
+  RIGHT_CERTIFICATE: '权属证书（软著/商标/版号/海外登记证）',
+  OVERSEAS_STORE_BACKEND: '海外商店后台首发截图（Steam/Google Play/App Store）',
+  CREATION_SOURCE_PROOF: '创作底稿/源码Git时间线/官网首发证明',
   COMPARISON_TABLE: '侵权逐项比对表',
   SCREENSHOT_CAPTURE: '页面截图/录屏存证',
   PACKAGE_METADATA: '包体/签名/AppID说明',

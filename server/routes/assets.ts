@@ -5,7 +5,7 @@ import { logAudit, shortId } from '../domain/hash.js';
 
 const partySchema = z.object({
   name: z.string().min(1),
-  party_type: z.enum(['COMPANY', 'INDIVIDUAL']).default('COMPANY'),
+  party_type: z.enum(['COMPANY', 'INDIVIDUAL', 'OVERSEAS_COMPANY', 'OVERSEAS_INDIVIDUAL']).default('COMPANY'),
   unified_credit_code: z.string().min(1),
   contact_name: z.string().min(1),
   contact_phone: z.string().default(''),
@@ -32,6 +32,8 @@ const rightSchema = z.object({
     'TRADEMARK',
     'GAME_ISBN_APPROVAL',
     'ANTI_UNFAIR_COMPETITION',
+    'OVERSEAS_FIRST_PUBLICATION',
+    'OVERSEAS_REGISTRATION',
   ]),
   title: z.string().min(1),
   registration_no: z.string().default(''),

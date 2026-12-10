@@ -145,6 +145,17 @@ const SEED_LEGAL_CLAUSES = [
     clause_text: '根据《中华人民共和国反不正当竞争法》第2条规定，经营者在生产经营活动中，应当遵循自愿、平等、公平、诚信的原则，遵守法律和商业道德，不得通过不正当手段搭便车、破坏他人合法游戏产品的正常运行与商业秩序。',
     caution_note: '玩法规则本身通常不受著作权法保护；涉及换皮或外挂主张反不正当竞争，须经法务人工复核后使用。',
   },
+  {
+    id: 'lc-berne-auto-copyright',
+    code: 'BERNE_CONVENTION_COPYRIGHT_ART2_12',
+    title: '《伯尔尼公约》及《著作权法》第2条、第12条（海外首发作品自动保护）',
+    law_name: '伯尔尼保护文学和艺术作品公约 / 中华人民共和国著作权法',
+    article_ref: '公约第5条 / 著作权法第2条、第12条',
+    effective_date: '2021-06-01',
+    applicable_facts: ['UNAUTH_PACKAGE', 'ART_ASSET_COPY', 'AD_CREATIVE_COPY', 'CHEAT_PRIVATE_SERVER'],
+    clause_text: '中华人民共和国系《伯尔尼保护文学和艺术作品公约》缔约国。根据该公约自动保护原则及《中华人民共和国著作权法》第2条、第12条规定，境外主体及在海外平台首发的游戏软件、美术、音视频及文字作品，自创作完成之日起即依法受中国著作权法保护，无需以在中国境内办理软件著作权登记或取得国内游戏版号为前提；在作品及官方发行商店（如 Steam、App Store、Google Play 等）上署名的自然人、法人或非法人组织，在无相反证明时依法推定为著作权人。',
+    caution_note: '适用于海外上架、未办理中国国内软著/版号的游戏维权；请随函附海外商店开发者后台截图、早于被投诉方的首次上架时间证明及创作底稿。如对方提出反通知，部分严格渠道可能进一步要求补充中文译文或公证/海牙认证（Apostille）。',
+  },
 ];
 
 const SEED_TEMPLATES = [
@@ -195,6 +206,61 @@ const SEED_TEMPLATES = [
 本人/本单位系相关权利人或已取得有效维权授权的主体。经合理核查，本通知所述事实及提交材料真实、准确，相关权利及授权在所主张范围内有效。本人/本单位知悉错误通知可能产生法律责任，并依法承担相应责任。
 
 八、随函附件清单（含文件 SHA-256 校验值）
+{{attachments_list}}
+
+此致
+敬礼！
+
+投诉方（签字/盖章）：{{complainant_name}}
+日期：{{date_cn}}`,
+  },
+  {
+    id: 'tpl-overseas-formal-notice',
+    name: '海外首发游戏（无国内软著/版号）侵权投诉下架通知函（伯尔尼公约版）',
+    category: 'FORMAL_NOTICE',
+    version: 1,
+    subject_template: '【海外版权侵权下架通知】《{{game_name}}》- {{route_service_name}}（{{complaint_no}}）',
+    body_template: `关于海外首发游戏《{{game_name}}》涉嫌著作权侵权的投诉及采取必要措施通知函
+
+致：{{platform_group_name}}（{{route_service_name}}）侵权投诉处理团队 / 法务部
+
+文书编号：{{complaint_no}}（案件号：{{case_no}}）
+发函日期：{{date_cn}}
+
+一、投诉主体信息
+- 权利人/投诉方名称：{{complainant_name}}
+- 主体注册号/证件号：{{complainant_id_no}}
+- 经办联系人：{{contact_name}}
+- 联系电话：{{contact_phone}}
+- 联系邮箱：{{contact_email}}
+- 联系地址：{{complainant_address}}
+{{agent_section}}
+
+二、作品权属与自动著作权保护说明（无国内软著/版号专项说明）
+正版游戏《{{game_name}}》系投诉方独立研发并已在海外正规游戏平台公开发行的原创作品。依据《伯尔尼公约》自动保护原则及《中华人民共和国著作权法》第2条、第12条，本作品自创作完成即依法享有受中国法律保护的著作权，不以取得中国境内软著登记证或游戏版号为前置条件。
+现将可证明首发时间、署名权属及创作底稿的核心证明列明如下（详见证据附件）：
+{{rights_list}}
+
+三、涉嫌侵权对象及定位信息（仅限贵平台本业务线）
+经我方核查取证，发现贵平台「{{route_service_name}}」存在未经我方任何授权即擅自搬运/上架/抄袭《{{game_name}}》的涉嫌侵权内容：
+{{targets_list}}
+
+四、侵权事实及逐项比对说明
+- 侵权事实类别：{{fact_type_label}}
+- 事实摘要：{{case_summary}}
+- 逐项比对与时间线对比：
+{{targets_comparison}}
+
+五、请求采取的必要措施
+{{requested_measures}}
+
+六、法律与公约依据
+{{legal_clauses_text}}
+
+七、真实性声明与责任承诺
+本人/本单位系《{{game_name}}》合法著作权人或经有效授权的维权主体。经合理核查，本通知所述事实、海外首发记录及随附材料真实、准确，且从未向被投诉方授予任何中国境内分发或素材使用许可。本人/本单位知悉错误通知可能产生法律责任，并依法承担相应责任。
+
+八、随函附件清单（含海外开发者后台首发截图、创作底稿与比对表 SHA-256 校验值）
 {{attachments_list}}
 
 此致

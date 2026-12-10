@@ -6,6 +6,7 @@ import { after, before, describe, it } from 'node:test';
 import type { Transporter } from 'nodemailer';
 import { buildApp } from '../server/app.js';
 import { SqliteAdapter } from '../server/db/database.js';
+import { handleMcpRequest } from '../server/mcp.js';
 import { createFullBackup, verifyAndRestoreBackup } from '../server/services/backup.js';
 
 describe('中国游戏维权与侵权下架工作台 - 完整验收测试（GPT 6 Pro 8.3 全部场景）', () => {
@@ -426,5 +427,165 @@ describe('中国游戏维权与侵权下架工作台 - 完整验收测试（GPT 
     const snapCount = restoredDb.get<{ c: number }>('SELECT COUNT(*) as c FROM submission_snapshots')?.c ?? 0;
     assert.ok(snapCount >= 4);
     restoredDb.close();
+  });
+
+  it('6. 海外无国内软著/版号游戏（伯尔尼公约）+ MCP AI 自动化端到端建案拆组导出与人工发信护栏', async () => {
+    // 1) MCP initialize & tools/list
+    const initResp = await handleMcpRequest(app, ctx, { jsonrpc: '2.0', id: 1, method: 'initialize' });
+    assert.ok(initResp?.result);
+    const listResp = await handleMcpRequest(app, ctx, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    const tools = (listResp?.result as any).tools;
+    assert.ok(tools.length >= 8);
+
+    // 2) MCP 搜索渠道
+    const searchResp = await handleMcpRequest(app, ctx, {
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: { name: 'search_china_game_platforms', arguments: { search: 'TapTap' } },
+    });
+    const searchData = JSON.parse((searchResp?.result as any).content[0].text);
+    assert.ok(searchData.routes.some((r: any) => r.id === 'rt-taptap-game'));
+
+    // 3) MCP 建海外游戏档案（无国内软著、无版号，仅海外首发记录）
+    const upsertResp = await handleMcpRequest(app, ctx, {
+      jsonrpc: '2.0',
+      id: 4,
+      method: 'tools/call',
+      params: {
+        name: 'upsert_party_and_game',
+        arguments: {
+          party: {
+            name: 'Nordic Indie Studio AB',
+            party_type: 'OVERSEAS_COMPANY',
+            unified_credit_code: 'SE-ORG-559123-4567',
+            contact_name: 'Erik Lind',
+            contact_email: 'legal@nordic.test',
+            address: 'Stockholm, Sweden',
+          },
+          game: {
+            name: 'Frostbound',
+            official_website: 'https://store.steampowered.com/app/1234567',
+            authorized_channels: ['Nordic Indie Studio AB'],
+          },
+          rights: [
+            {
+              right_type: 'OVERSEAS_FIRST_PUBLICATION',
+              title: 'Steam 首发记录与开发者后台证明',
+              registration_no: 'Steam AppID 1234567 | 首发 2024-03-01',
+              scope_note: '无国内软著版号，依《伯尔尼公约》主张自动著作权',
+            },
+          ],
+        },
+      },
+    });
+    const upsertData = JSON.parse((upsertResp?.result as any).content[0].text);
+    assert.ok(upsertData.party.id && upsertData.game.id);
+
+    // 4) 准备一份本机模拟 Steam 后台截图文件，通过 MCP 自动建案并导入证据
+    const mockShot = path.join(tmpRoot, 'steamworks-backend.txt');
+    fs.writeFileSync(mockShot, 'STEAMWORKS BACKEND RELEASE 2024-03-01 FROSTBOUND');
+
+    const caseResp = await handleMcpRequest(app, ctx, {
+      jsonrpc: '2.0',
+      id: 5,
+      method: 'tools/call',
+      params: {
+        name: 'create_case_with_targets',
+        arguments: {
+          title: 'Frostbound 海外游戏境内盗版清理案',
+          game_id: upsertData.game.id,
+          complainant_party_id: upsertData.party.id,
+          is_overseas_game: true,
+          fact_type: 'UNAUTH_PACKAGE',
+          summary: '境外 Steam 首发独立游戏被未经授权打包搬运至 TapTap 与小米游戏。',
+          whitelist_checked: true,
+          targets: [
+            {
+              route_id: 'rt-taptap-game',
+              target_name: '盗版 Frostbound 搬运版',
+              raw_url: 'https://www.taptap.cn/app/998877',
+              platform_identifier: '998877',
+              publisher_displayed: '某盗版搬运号',
+              comparison_note: '完整复制客户端资源与图标，早于其上架 2 年已在 Steam 首发',
+            },
+          ],
+          evidence_files: [
+            {
+              file_path: mockShot,
+              kind: 'OVERSEAS_STORE_BACKEND',
+              title: 'Steamworks 开发者后台首发截图',
+              sensitivity: 'PUBLIC_SENDABLE',
+            },
+          ],
+        },
+      },
+    });
+    const caseData = JSON.parse((caseResp?.result as any).content[0].text);
+    assert.equal(caseData.evidence.length, 1);
+
+    // 5) MCP 一键拆组并导出全部 PDF/EML/ZIP 到本地目录（自动套用海外伯尔尼公约模板）
+    const exportDir = path.join(tmpRoot, 'mcp-exports');
+    const prepResp = await handleMcpRequest(app, ctx, {
+      jsonrpc: '2.0',
+      id: 6,
+      method: 'tools/call',
+      params: {
+        name: 'split_and_prepare_complaints',
+        arguments: { case_id: caseData.case.id, export_dir: exportDir },
+      },
+    });
+    const prepData = JSON.parse((prepResp?.result as any).content[0].text);
+    assert.equal(prepData.count, 1);
+    const cmp = prepData.complaints[0];
+    assert.ok(fs.existsSync(cmp.files.pdfPath));
+    assert.ok(fs.existsSync(cmp.files.emlPath));
+    assert.ok(fs.existsSync(cmp.files.zipPath));
+
+    // 校验自动匹配了海外首发《伯尔尼公约》模板正文
+    const cmpDetail = (await app.inject({ method: 'GET', url: `/api/complaints/${cmp.complaint_id}` })).json();
+    assert.ok(cmpDetail.rendered.bodyText.includes('伯尔尼公约'));
+    assert.ok(cmpDetail.rendered.bodyText.includes('无国内软著/版号'));
+
+    // 6) MCP 安全护栏验证：未获 human_approved=true 时强制拦截正式发信！
+    const blockedSend = await handleMcpRequest(app, ctx, {
+      jsonrpc: '2.0',
+      id: 7,
+      method: 'tools/call',
+      params: {
+        name: 'send_approved_email',
+        arguments: {
+          complaint_id: cmp.complaint_id,
+          mode: 'real',
+          human_approved: false,
+          expected_payload_hash: cmp.payload_hash,
+        },
+      },
+    });
+    assert.equal((blockedSend?.result as any).isError, true);
+
+    // 7) 人工审阅确认 + 提供正确 payload_hash + 确认敏感与特别条款 -> 允许正式发送！
+    simulateDisconnect = false;
+    const approvedSend = await handleMcpRequest(app, ctx, {
+      jsonrpc: '2.0',
+      id: 8,
+      method: 'tools/call',
+      params: {
+        name: 'send_approved_email',
+        arguments: {
+          complaint_id: cmp.complaint_id,
+          mode: 'real',
+          human_approved: true,
+          expected_payload_hash: cmp.payload_hash,
+          sensitive_disclosure_confirmed: true,
+          custom_undertaking_confirmed: true,
+          reviewer: 'Erik Lind',
+        },
+      },
+    });
+    assert.equal((approvedSend?.result as any).isError, false);
+    const sendOut = JSON.parse((approvedSend?.result as any).content[0].text);
+    assert.equal(sendOut.status, 'SUCCEEDED');
+    assert.equal(sendOut.effectiveTo, 'dmca@taptap.com');
   });
 });

@@ -142,20 +142,62 @@ export function AssetsPage() {
     }
   };
 
+  // 一键创建海外独立游戏示例档案（无国内软著/无版号，依据《伯尔尼公约》维权）
+  const createOverseasDemoRecords = async () => {
+    setSeedingDemo(true);
+    try {
+      const party = await api.post('/api/parties', {
+        name: 'Aurora Pixel Studio LLC（海外独立游戏工作室示例）',
+        party_type: 'OVERSEAS_COMPANY',
+        unified_credit_code: 'DE-REG-8841209（海外公司注册号）',
+        contact_name: 'Alex Chen',
+        contact_phone: '+1-415-555-0199',
+        contact_email: 'legal@aurorapixel.example.com',
+        address: '100 Market St, San Francisco, CA, USA',
+        is_agent: false,
+        principal_name: '',
+      });
+      const game = await api.post('/api/games', {
+        name: 'Neon Hollow（霓虹空洞）',
+        owner_party_id: party.id,
+        official_website: 'https://store.steampowered.com/app/9999990',
+        authorized_channels: ['Aurora Pixel Studio LLC'],
+        notes: '海外首发独立游戏（无中国国内软著/版号），依据《伯尔尼公约》与首发后台截图维权',
+      });
+      await api.post('/api/rights', {
+        game_id: game.id,
+        right_type: 'OVERSEAS_FIRST_PUBLICATION',
+        title: 'Steam 全球首发记录 & 开发者后台权属证明（《Neon Hollow》）',
+        registration_no: 'Steam AppID 9999990｜首发日期 2024-08-15',
+        owner_name: 'Aurora Pixel Studio LLC',
+        scope_note: '依据《伯尔尼公约》自动保护原则，无需中国国内软著/版号；随附 Steamworks 后台截图与 Git 源码首次提交时间线',
+      });
+      await loadAll();
+    } finally {
+      setSeedingDemo(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">权利主体、游戏档案与权属证书</h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            软著、美术著作权、商标证与游戏版号独立建档（绝不混淆证明范围），并配置自家授权渠道白名单防止误伤
+            支持国内游戏（软著/美术/商标/版号）与<strong>海外首发无国内软著/版号游戏（伯尔尼公约自动保护）</strong>，并配置自家授权渠道白名单防误伤
           </p>
         </div>
         {parties.length === 0 && games.length === 0 && (
-          <button onClick={createDemoRecords} disabled={seedingDemo} className="btn-secondary">
-            <Sparkles className="w-4 h-4 text-indigo-600" />
-            {seedingDemo ? '生成中...' : '一键填充示例游戏与权属档案'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={createDemoRecords} disabled={seedingDemo} className="btn-secondary text-xs">
+              <Sparkles className="w-4 h-4 text-indigo-600" />
+              {seedingDemo ? '生成中...' : '一键填充国内游戏示例'}
+            </button>
+            <button onClick={createOverseasDemoRecords} disabled={seedingDemo} className="btn-secondary text-xs">
+              <Sparkles className="w-4 h-4 text-emerald-600" />
+              {seedingDemo ? '生成中...' : '一键填充海外游戏示例（无软著版号）'}
+            </button>
+          </div>
         )}
       </div>
 
@@ -166,13 +208,24 @@ export function AssetsPage() {
             <Building2 className="w-4 h-4 text-indigo-600" />
             新增权利人 / 投诉主体
           </div>
-          <div>
-            <label className="label">法定名称 / 姓名 *</label>
-            <input required className="input" value={partyForm.name} onChange={(e) => setPartyForm({ ...partyForm, name: e.target.value })} />
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="label">主体类型</label>
+              <select className="input" value={partyForm.party_type} onChange={(e) => setPartyForm({ ...partyForm, party_type: e.target.value })}>
+                <option value="COMPANY">中国境内企业</option>
+                <option value="INDIVIDUAL">中国境内个人</option>
+                <option value="OVERSEAS_COMPANY">海外公司/工作室</option>
+                <option value="OVERSEAS_INDIVIDUAL">海外个人开发者</option>
+              </select>
+            </div>
+            <div>
+              <label className="label">法定名称 / 姓名 *</label>
+              <input required className="input" value={partyForm.name} onChange={(e) => setPartyForm({ ...partyForm, name: e.target.value })} />
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label">统一社会信用代码/证件号 *</label>
+              <label className="label">信用代码/海外注册号/护照号 *</label>
               <input required className="input" value={partyForm.unified_credit_code} onChange={(e) => setPartyForm({ ...partyForm, unified_credit_code: e.target.value })} />
             </div>
             <div>

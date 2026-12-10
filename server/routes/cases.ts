@@ -401,6 +401,23 @@ export function registerCaseRoutes(app: FastifyInstance, ctx: AppContext): void 
 
     const createdOrUpdated: string[] = [];
     const now = new Date().toISOString();
+    const reqBody = (req.body ?? {}) as { template_id?: string };
+
+    // 如果未指定模板且该游戏仅登记了海外首发/海外权属（无国内软著），自动选用《伯尔尼公约》海外首发模板！
+    let defaultTemplateId = reqBody.template_id?.trim() || 'tpl-formal-notice';
+    if (!reqBody.template_id && caseRow.game_id) {
+      const gameRights = ctx.db.all<{ right_type: string }>(
+        'SELECT right_type FROM rights WHERE game_id = ?',
+        caseRow.game_id
+      );
+      const hasOverseas = gameRights.some(
+        (r) => r.right_type === 'OVERSEAS_FIRST_PUBLICATION' || r.right_type === 'OVERSEAS_REGISTRATION'
+      );
+      const hasDomesticSoft = gameRights.some((r) => r.right_type === 'SOFTWARE_COPYRIGHT');
+      if (hasOverseas && !hasDomesticSoft) {
+        defaultTemplateId = 'tpl-overseas-formal-notice';
+      }
+    }
 
     for (const [routeId, routeTargets] of byRoute.entries()) {
       const route = ctx.db.get<Record<string, unknown>>('SELECT * FROM platform_routes WHERE id = ?', routeId);
@@ -429,11 +446,12 @@ export function registerCaseRoutes(app: FastifyInstance, ctx: AppContext): void 
             id, case_id, route_id, complaint_no, template_id, selected_channel_mode,
             selected_to_email, selected_cc_emails, selected_evidence_ids,
             submission_status, platform_status, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, 'tpl-formal-notice', 'AUTO', ?, ?, ?, 'DRAFT', 'NOT_SUBMITTED', ?, ?)`,
+          ) VALUES (?, ?, ?, ?, ?, 'AUTO', ?, ?, ?, 'DRAFT', 'NOT_SUBMITTED', ?, ?)`,
           complaintId,
           caseId,
           routeId,
           complaintNo,
+          defaultTemplateId,
           defaultTo,
           JSON.stringify(defaultCc),
           JSON.stringify(sendableEvidence),

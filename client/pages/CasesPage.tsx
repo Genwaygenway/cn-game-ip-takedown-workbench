@@ -270,7 +270,21 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
             />
           </div>
           <div>
-            <label className="label">选择本案适用的法律条款（按需勾选，切勿无差别堆砌法条）</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="label mb-0">选择本案适用的法律条款（按需勾选，切勿无差别堆砌法条）</label>
+              <button
+                type="button"
+                onClick={() =>
+                  setNewCase((prev) => ({
+                    ...prev,
+                    legal_clause_ids: Array.from(new Set([...prev.legal_clause_ids, 'lc-civil-1195', 'lc-berne-auto-copyright'])),
+                  }))
+                }
+                className="text-xs text-emerald-700 hover:underline cursor-pointer"
+              >
+                + 一键勾选海外首发《伯尔尼公约》条款
+              </button>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {legalClauses.map((lc) => {
                 const checked = newCase.legal_clause_ids.includes(lc.id);
