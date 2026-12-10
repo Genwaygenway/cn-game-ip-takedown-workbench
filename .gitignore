@@ -25,6 +25,7 @@ vault.key
 
 # OS & Editor noise
 .DS_Store
+._*
 Thumbs.db
 .vscode/
 .idea/
