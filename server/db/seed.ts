@@ -1,0 +1,436 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { SqliteAdapter } from './database.js';
+import type {
+  OperationStatus,
+  PlatformCategory,
+  ProcedureType,
+  RouteStrategy,
+  VerificationStatus,
+} from '../../shared/types.js';
+
+interface SeedGroup {
+  id: string;
+  name: string;
+  aliases: string[];
+  operator_name: string;
+  website: string;
+  notes: string;
+}
+
+interface SeedRoute {
+  id: string;
+  group_id: string;
+  service_name: string;
+  category: PlatformCategory;
+  procedure_type: ProcedureType;
+  strategy: RouteStrategy;
+  verification_status: VerificationStatus;
+  operation_status?: OperationStatus;
+  primary_email?: string;
+  alternative_emails?: string[];
+  cc_emails?: string[];
+  conditional_email?: string;
+  conditional_email_rule?: string;
+  portal_url?: string;
+  portal_login_required?: boolean;
+  postal_address?: string;
+  official_source_url?: string;
+  verified_at?: string;
+  verified_scope?: string;
+  subject_pattern?: string;
+  filing_guide: string;
+  required_fields: string[];
+  max_attachment_mb?: number;
+  allow_zip_upload?: boolean;
+  deadline_note?: string;
+  deadline_conflict?: boolean;
+  custom_undertaking_warning?: string;
+  can_direct_email: boolean;
+}
+
+interface CatalogPackage {
+  catalogVersion: string;
+  updatedAt: string;
+  groups: SeedGroup[];
+  routes: SeedRoute[];
+}
+
+function resolveCatalogPath(): string {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    path.resolve(__dirname, '../../catalog/cn-game-platforms.json'),       // dev: server/db/seed.ts
+    path.resolve(__dirname, '../../../../catalog/cn-game-platforms.json'), // build: dist/server/server/db/seed.js
+    path.resolve(process.cwd(), 'catalog/cn-game-platforms.json'),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+  }
+  throw new Error(`Unable to locate catalog/cn-game-platforms.json (searched: ${candidates.join(', ')})`);
+}
+
+function loadCatalogPackage(): CatalogPackage {
+  const raw = fs.readFileSync(resolveCatalogPath(), 'utf8');
+  return JSON.parse(raw) as CatalogPackage;
+}
+
+const CATALOG_PKG = loadCatalogPackage();
+export const CATALOG_VERSION = CATALOG_PKG.catalogVersion;
+
+const SEED_LEGAL_CLAUSES = [
+  {
+    id: 'lc-civil-1195',
+    code: 'CIVIL_CODE_1195',
+    title: '《民法典》第1195条（通知—必要措施规则）',
+    law_name: '中华人民共和国民法典',
+    article_ref: '第1195条',
+    effective_date: '2021-01-01',
+    applicable_facts: ['UNAUTH_PACKAGE', 'ART_ASSET_COPY', 'NAME_ICON_TRADEMARK', 'RESKIN_SUSPECTED', 'AD_CREATIVE_COPY', 'CHEAT_PRIVATE_SERVER'],
+    clause_text: '根据《中华人民共和国民法典》第1195条规定，网络用户利用网络服务实施侵权行为的，权利人有权通知网络服务提供者采取删除、屏蔽、断开链接等必要措施。通知应当包括构成侵权的初步证据及权利人的真实身份信息。网络服务提供者接到通知后，应当及时将该通知转送相关网络用户，并根据构成侵权的初步证据和服务类型采取必要措施。',
+    caution_note: '错误通知造成网络用户或网络服务提供者损害的，通知人应当依法承担侵权责任。',
+  },
+  {
+    id: 'lc-civil-1196',
+    code: 'CIVIL_CODE_1196',
+    title: '《民法典》第1196条（不侵权声明与合理期限）',
+    law_name: '中华人民共和国民法典',
+    article_ref: '第1196条',
+    effective_date: '2021-01-01',
+    applicable_facts: ['UNAUTH_PACKAGE', 'ART_ASSET_COPY', 'NAME_ICON_TRADEMARK', 'RESKIN_SUSPECTED', 'AD_CREATIVE_COPY', 'CHEAT_PRIVATE_SERVER'],
+    clause_text: '根据《中华人民共和国民法典》第1196条，网络用户接到转送的通知后，可以向网络服务提供者提交不存在侵权行为的声明。网络服务提供者接到声明后，应当将该声明转送发出通知的权利人，并告知其可以向有关部门投诉或者向人民法院提起诉讼。',
+    caution_note: '本条适用“合理期限”，切勿将电商法15日规则无差别套用于所有游戏平台。',
+  },
+  {
+    id: 'lc-copyright-info-net',
+    code: 'INFO_NET_COPYRIGHT_14_17',
+    title: '《信息网络传播权保护条例》第14—17条',
+    law_name: '信息网络传播权保护条例',
+    article_ref: '第14条至第17条',
+    effective_date: '2013-03-01',
+    applicable_facts: ['UNAUTH_PACKAGE', 'ART_ASSET_COPY', 'AD_CREATIVE_COPY'],
+    clause_text: '根据《中华人民共和国著作权法》及《信息网络传播权保护条例》第14条至第17条规定，未经权利人许可通过信息网络向公众提供受著作权保护的软件、美术、音乐、视听或文字作品的，网络服务提供者接到权利人符合法定要件的书面通知后，应当立即删除涉嫌侵权的作品或者断开链接。',
+    caution_note: '仅适用于著作权及信息网络传播权争议，勿套用于纯商标权或专利权投诉。',
+  },
+  {
+    id: 'lc-trademark-57',
+    code: 'TRADEMARK_LAW_57',
+    title: '《商标法》第57条（侵害注册商标专用权）',
+    law_name: '中华人民共和国商标法',
+    article_ref: '第57条',
+    effective_date: '2019-11-01',
+    applicable_facts: ['NAME_ICON_TRADEMARK', 'AD_CREATIVE_COPY'],
+    clause_text: '根据《中华人民共和国商标法》第57条规定，未经商标注册人的许可，在同一种商品或类似商品/服务上使用与其注册商标相同或者近似的商标，容易导致混淆的，构成侵害注册商标专用权。',
+    caution_note: '使用本条款须确保核定商品/服务类别（如第9类游戏软件、第41类在线游戏服务）与投诉对象匹配。',
+  },
+  {
+    id: 'lc-aucl-2025-art7',
+    code: 'AUCL_2025_ART7',
+    title: '《反不正当竞争法》（2025年修订）第7条（混淆行为）',
+    law_name: '中华人民共和国反不正当竞争法（2025年修订）',
+    article_ref: '第7条',
+    effective_date: '2025-10-15',
+    applicable_facts: ['NAME_ICON_TRADEMARK', 'RESKIN_SUSPECTED', 'AD_CREATIVE_COPY'],
+    clause_text: '根据2025年修订、自2025年10月15日起施行的《中华人民共和国反不正当竞争法》第7条规定，经营者不得擅自使用与他人有一定影响的商品名称、包装、装潢等相同或者近似的标识，引人误认为是他人商品或者与他人存在特定联系。',
+    caution_note: '已更新至 2025 年新修订条号（原旧法第6条已调整为第7条），须附“有一定影响”与市场混淆证据。',
+  },
+  {
+    id: 'lc-aucl-2025-art2',
+    code: 'AUCL_2025_ART2',
+    title: '《反不正当竞争法》第2条（商业道德原则）',
+    law_name: '中华人民共和国反不正当竞争法（2025年修订）',
+    article_ref: '第2条',
+    effective_date: '2025-10-15',
+    applicable_facts: ['RESKIN_SUSPECTED', 'CHEAT_PRIVATE_SERVER'],
+    clause_text: '根据《中华人民共和国反不正当竞争法》第2条规定，经营者在生产经营活动中，应当遵循自愿、平等、公平、诚信的原则，遵守法律和商业道德，不得通过不正当手段搭便车、破坏他人合法游戏产品的正常运行与商业秩序。',
+    caution_note: '玩法规则本身通常不受著作权法保护；涉及换皮或外挂主张反不正当竞争，须经法务人工复核后使用。',
+  },
+];
+
+const SEED_TEMPLATES = [
+  {
+    id: 'tpl-formal-notice',
+    name: '标准游戏侵权投诉及采取必要措施通知函（正式版）',
+    category: 'FORMAL_NOTICE',
+    version: 1,
+    subject_template: '【侵权投诉及下架通知】{{game_name}} - {{route_service_name}}（{{complaint_no}}）',
+    body_template: `关于《{{game_name}}》相关内容涉嫌侵权的投诉及采取必要措施通知函
+
+致：{{platform_group_name}}（{{route_service_name}}）侵权投诉处理团队 / 法务部
+
+文书编号：{{complaint_no}}（案件号：{{case_no}}）
+发函日期：{{date_cn}}
+
+一、投诉主体信息
+- 投诉方名称：{{complainant_name}}
+- 主体证件号/统一社会信用代码：{{complainant_id_no}}
+- 经办联系人：{{contact_name}}
+- 联系电话：{{contact_phone}}
+- 联系邮箱：{{contact_email}}
+- 联系地址：{{complainant_address}}
+{{agent_section}}
+
+二、权利基础及权属说明
+投诉方系正版游戏《{{game_name}}》的合法权利人（或经合法授权享有维权权限的主体）。现将与本次投诉直接相关的核心权属登记及授权信息列明如下：
+{{rights_list}}
+
+三、涉嫌侵权对象及定位信息（仅限贵平台本业务线）
+经我方核查取证，发现贵平台「{{route_service_name}}」存在以下涉嫌侵犯我方合法权益的目标对象：
+{{targets_list}}
+
+四、侵权事实及比对说明
+- 侵权事实类别：{{fact_type_label}}
+- 具体事实摘要：{{case_summary}}
+- 逐项比对与取证说明：
+{{targets_comparison}}
+
+五、请求采取的必要措施
+基于上述权利与侵权事实，恳请贵方核实后及时依法采取以下必要措施：
+{{requested_measures}}
+
+六、法律与程序依据
+{{legal_clauses_text}}
+
+七、真实性声明与责任承诺
+本人/本单位系相关权利人或已取得有效维权授权的主体。经合理核查，本通知所述事实及提交材料真实、准确，相关权利及授权在所主张范围内有效。本人/本单位知悉错误通知可能产生法律责任，并依法承担相应责任。
+
+八、随函附件清单（含文件 SHA-256 校验值）
+{{attachments_list}}
+
+此致
+敬礼！
+
+投诉方（签字/盖章）：{{complainant_name}}
+日期：{{date_cn}}`,
+  },
+  {
+    id: 'tpl-supplement',
+    name: '侵权投诉补正材料说明函',
+    category: 'SUPPLEMENT',
+    version: 1,
+    subject_template: '【补充材料】关于《{{game_name}}》侵权投诉（原工单/编号：{{ticket_or_complaint_no}}）',
+    body_template: `关于《{{game_name}}》侵权投诉的补正材料说明函
+
+致：{{platform_group_name}}（{{route_service_name}}）处理团队
+
+原通知编号：{{complaint_no}}
+平台受理/工单号：{{platform_ticket_no}}
+案件编号：{{case_no}}
+补正日期：{{date_cn}}
+
+贵方此前就我方提交的《{{game_name}}》侵权投诉提出材料补正要求。现我方针对所涉目标对象补充提交以下证明文件与说明，烦请合并归入原工单继续审核处理：
+
+一、对应侵权目标
+{{targets_list}}
+
+二、本次补充说明
+{{case_summary}}
+
+三、本次补充附件清单
+{{attachments_list}}
+
+联系人：{{contact_name}}（{{contact_phone}} / {{contact_email}}）
+投诉方：{{complainant_name}}
+日期：{{date_cn}}`,
+  },
+  {
+    id: 'tpl-urge',
+    name: '侵权投诉处理进度催办函（引用原通知与工单号）',
+    category: 'URGE',
+    version: 1,
+    subject_template: '【进度催办】关于《{{game_name}}》侵权投诉（原编号：{{ticket_or_complaint_no}}）',
+    body_template: `关于《{{game_name}}》侵权投诉的处理进度催办函
+
+致：{{platform_group_name}}（{{route_service_name}}）处理团队
+
+原通知编号：{{complaint_no}}
+平台受理/工单号：{{platform_ticket_no}}
+案件编号：{{case_no}}
+催办日期：{{date_cn}}
+
+我方已就《{{game_name}}》在贵平台「{{route_service_name}}」涉嫌侵权一事提交正式投诉通知及完整权属、侵权证明材料。经我方最新人工复核，以下被投诉目标目前仍处于在线状态，尚未见有效处置结果：
+
+{{targets_list}}
+
+鉴于持续传播将进一步扩大我方合法权益损失，现诚恳商请贵方尽快核查该案进展，并反馈当前受理状态及处置结果。如需补充任何特定材料，请随时回复本邮件或致电经办人。
+
+联系人：{{contact_name}}（{{contact_phone}} / {{contact_email}}）
+投诉方：{{complainant_name}}
+日期：{{date_cn}}`,
+  },
+  {
+    id: 'tpl-withdrawal',
+    name: '侵权投诉撤回通知函',
+    category: 'WITHDRAWAL',
+    version: 1,
+    subject_template: '【撤回投诉通知】关于《{{game_name}}》原侵权投诉（编号：{{ticket_or_complaint_no}}）',
+    body_template: `关于撤回《{{game_name}}》侵权投诉的通知函
+
+致：{{platform_group_name}}（{{route_service_name}}）处理团队
+
+原通知编号：{{complaint_no}}
+平台受理/工单号：{{platform_ticket_no}}
+撤回日期：{{date_cn}}
+
+我方此前就以下目标提交了侵权投诉：
+{{targets_list}}
+
+经进一步核实/沟通确认，现我方正式申请撤回针对上述目标的侵权投诉（撤回原因：{{case_summary}}）。请贵方知悉并按平台规则予以相应处理，由此给贵方带来的审核工作敬请谅解。
+
+联系人：{{contact_name}}（{{contact_phone}} / {{contact_email}}）
+投诉方：{{complainant_name}}
+日期：{{date_cn}}`,
+  },
+  {
+    id: 'tpl-counter-reply',
+    name: '关于被投诉方反通知的异议与回应函',
+    category: 'COUNTER_NOTICE_REPLY',
+    version: 1,
+    subject_template: '【反通知异议回应】关于《{{game_name}}》侵权案（编号：{{ticket_or_complaint_no}}）',
+    body_template: `关于《{{game_name}}》被投诉方不侵权声明（反通知）的回应与异议函
+
+致：{{platform_group_name}}（{{route_service_name}}）处理团队
+
+原通知编号：{{complaint_no}}
+平台受理/工单号：{{platform_ticket_no}}
+回应日期：{{date_cn}}
+
+我方已收悉贵方转送的被投诉方不侵权声明（反通知）。经我方法务团队核查，我方认为被投诉方所提交的理由/材料不足以推翻侵权事实，现就核心异议与后续维权安排正式回复如下：
+
+一、涉案目标
+{{targets_list}}
+
+二、对反通知的核心异议及权利证明补充
+{{case_summary}}
+
+三、随附补充证据及行政/司法投诉进展证明
+{{attachments_list}}
+
+恳请贵方依法维持必要措施并妥善保存相关证据记录。
+
+联系人：{{contact_name}}（{{contact_phone}} / {{contact_email}}）
+投诉方：{{complainant_name}}
+日期：{{date_cn}}`,
+  },
+];
+
+export function seedInitialData(db: SqliteAdapter): void {
+  const now = new Date().toISOString();
+
+  db.transaction(() => {
+    for (const g of CATALOG_PKG.groups) {
+      db.run(
+        `INSERT OR IGNORE INTO platform_groups
+          (id, name, aliases, region, operator_name, website, notes, created_at, updated_at)
+         VALUES (?, ?, ?, 'CN_MAINLAND', ?, ?, ?, ?, ?)`,
+        g.id,
+        g.name,
+        JSON.stringify(g.aliases),
+        g.operator_name,
+        g.website,
+        g.notes,
+        now,
+        now
+      );
+    }
+
+    for (const r of CATALOG_PKG.routes) {
+      db.run(
+        `INSERT OR IGNORE INTO platform_routes (
+          id, group_id, service_name, category, procedure_type, strategy,
+          verification_status, operation_status, primary_email, alternative_emails,
+          cc_emails, conditional_email, conditional_email_rule, portal_url,
+          portal_login_required, postal_address, official_source_url, verified_at,
+          verified_scope, subject_pattern, filing_guide, required_fields,
+          max_attachment_mb, allow_zip_upload, deadline_note, deadline_conflict,
+          custom_undertaking_warning, can_direct_email, is_private_override,
+          catalog_version, created_at, updated_at
+        ) VALUES (
+          ?, ?, ?, ?, ?, ?,
+          ?, ?, ?, ?,
+          ?, ?, ?, ?,
+          ?, ?, ?, ?,
+          ?, ?, ?, ?,
+          ?, ?, ?, ?,
+          ?, ?, 0,
+          ?, ?, ?
+        )`,
+        r.id,
+        r.group_id,
+        r.service_name,
+        r.category,
+        r.procedure_type,
+        r.strategy,
+        r.verification_status,
+        r.operation_status ?? 'ACTIVE',
+        r.primary_email ?? '',
+        JSON.stringify(r.alternative_emails ?? []),
+        JSON.stringify(r.cc_emails ?? []),
+        r.conditional_email ?? '',
+        r.conditional_email_rule ?? '',
+        r.portal_url ?? '',
+        r.portal_login_required ? 1 : 0,
+        r.postal_address ?? '',
+        r.official_source_url ?? '',
+        r.verified_at ?? CATALOG_PKG.updatedAt,
+        r.verified_scope ?? '',
+        r.subject_pattern ?? '',
+        r.filing_guide,
+        JSON.stringify(r.required_fields),
+        r.max_attachment_mb ?? 15,
+        r.allow_zip_upload === false ? 0 : 1,
+        r.deadline_note ?? '',
+        r.deadline_conflict ? 1 : 0,
+        r.custom_undertaking_warning ?? '',
+        r.can_direct_email ? 1 : 0,
+        CATALOG_PKG.catalogVersion,
+        now,
+        now
+      );
+    }
+
+    for (const lc of SEED_LEGAL_CLAUSES) {
+      db.run(
+        `INSERT OR IGNORE INTO legal_clauses
+          (id, code, title, law_name, article_ref, effective_date, applicable_facts, clause_text, caution_note)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        lc.id,
+        lc.code,
+        lc.title,
+        lc.law_name,
+        lc.article_ref,
+        lc.effective_date,
+        JSON.stringify(lc.applicable_facts),
+        lc.clause_text,
+        lc.caution_note
+      );
+    }
+
+    for (const tpl of SEED_TEMPLATES) {
+      db.run(
+        `INSERT OR IGNORE INTO templates
+          (id, name, category, version, subject_template, body_template, is_builtin, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
+        tpl.id,
+        tpl.name,
+        tpl.category,
+        tpl.version,
+        tpl.subject_template,
+        tpl.body_template,
+        now
+      );
+    }
+
+    db.run(
+      `INSERT OR IGNORE INTO app_settings (key, value_json, updated_at) VALUES (?, ?, ?)`,
+      'send_policy',
+      JSON.stringify({
+        maxBatchSize: 10,
+        delaySecondsBetweenEmails: 60,
+        maxEncodedEmailMb: 18,
+        testWhitelistEmails: [],
+      }),
+      now
+    );
+  });
+}

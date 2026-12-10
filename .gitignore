@@ -1,0 +1,32 @@
+# Dependencies & builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local runtime data, SQLite databases, evidence blobs & backups (NEVER commit real evidence!)
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# Secrets, vault keys & environment files
+.env
+.env.*
+!.env.example
+vault.key
+*.pem
+*.key
+
+# Exported legal notices / sensitive bundles
+*.eml
+*.zip
+*.pdf
+
+# OS & Editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+npm-debug.log*

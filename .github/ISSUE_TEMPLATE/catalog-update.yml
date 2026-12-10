@@ -1,0 +1,42 @@
+name: 渠道入口新增 / 联系方式更新
+description: 反馈中国境内游戏平台侵权投诉邮箱、官方工单入口变更或补充新平台业务线
+title: "[渠道更新] 平台名称 - 业务线"
+labels: ["catalog", "needs-verification"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢共同维护中国境内游戏平台官方维权渠道目录！
+        **严禁**在此处填写非公开员工私人联系方式或上传真实营业执照/身份证/案件证据。
+  - type: input
+    id: platform
+    attributes:
+      label: 平台与具体业务线
+      placeholder: 例如：OPPO 软件商店 / 欢太游戏联运
+    validations:
+      required: true
+  - type: dropdown
+    id: change_type
+    attributes:
+      label: 反馈类型
+      options:
+        - 新增平台/业务线
+        - 更新失效邮箱或在线入口
+        - 补充填写指引/必填材料/期限冲突
+        - 标记疑似停运/历史品牌
+    validations:
+      required: true
+  - type: input
+    id: official_url
+    attributes:
+      label: 官方公示来源链接（必须为平台官方域名）
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 最新联系方式、通道策略与适用范围说明
+      placeholder: 请写明主送邮箱、是否要求抄送、是否仅在线工单、以及仅适用于哪类业务
+    validations:
+      required: true

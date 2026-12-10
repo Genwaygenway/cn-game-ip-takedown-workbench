@@ -1,0 +1,19 @@
+name: Bug 反馈
+description: 反馈程序缺陷、导出异常或风控策略误判
+title: "[Bug] 简要描述问题"
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与复现步骤
+      placeholder: 请说明您执行的操作、预期结果和实际报错（注意隐去任何真实邮箱密码或案件隐私信息）
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境（OS 与 Node 版本）
+      placeholder: 例如：macOS 15 / Windows 11, Node v24.x
+    validations:
+      required: true

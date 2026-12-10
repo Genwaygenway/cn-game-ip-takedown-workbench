@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate platform catalog package
+        run: npm run catalog:validate
+
+      - name: Typecheck server & client
+        run: npm run typecheck
+
+      - name: Run acceptance test suite
+        run: npm test
+
+      - name: Build client & server
+        run: npm run build
