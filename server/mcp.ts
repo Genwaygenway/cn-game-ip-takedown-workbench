@@ -25,6 +25,20 @@ export interface JsonRpcResponse {
 
 export const MCP_TOOLS = [
   {
+    name: 'shallow_scan_platforms',
+    description:
+      '执行合规浅层排查：调用内置公开接口（Apple App Store 中国区官方 API、Steam 公开检索）自动排查疑似同名/近似名游戏并比对自家授权白名单，同时返回境内各大商店（TapTap/小米/应用宝/九游/4399/好游快爆/7723/华为/OV/小游戏等）公开检索直达链接。',
+    inputSchema: {
+      type: 'object',
+      required: ['keyword'],
+      properties: {
+        keyword: { type: 'string', description: '待排查的正版游戏名或关键词' },
+        game_id: { type: 'string', description: '可选：关联已有游戏 ID 以自动加载自家授权白名单防误伤' },
+        limit: { type: 'number', description: '每个公开接口返回条数上限（默认 10，最大 25）' },
+      },
+    },
+  },
+  {
     name: 'search_china_game_platforms',
     description:
       '检索中国境内 57 条游戏平台/小游戏/广告/模拟器/云游戏/App Store 侵权投诉业务线，返回官方邮箱、在线工单链接、核验状态与提交指引。',
@@ -235,6 +249,19 @@ async function executeTool(
   name: string,
   args: Record<string, unknown>
 ): Promise<{ isError?: boolean; data: unknown }> {
+  if (name === 'shallow_scan_platforms') {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/discovery/scan',
+      payload: {
+        keyword: args.keyword,
+        game_id: args.game_id,
+        limit: typeof args.limit === 'number' ? args.limit : 10,
+      },
+    });
+    return { isError: res.statusCode >= 400, data: res.json() };
+  }
+
   if (name === 'search_china_game_platforms') {
     const params = new URLSearchParams();
     if (typeof args.search === 'string' && args.search.trim()) params.set('search', args.search.trim());

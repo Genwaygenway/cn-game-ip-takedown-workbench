@@ -5,6 +5,7 @@ import {
   FolderKanban,
   Globe,
   LayoutDashboard,
+  Radar,
   Scale,
   Settings,
 } from 'lucide-react';
@@ -12,14 +13,16 @@ import { AssetsPage } from './pages/AssetsPage';
 import { CasesPage } from './pages/CasesPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { ComplaintDetailPage } from './pages/ComplaintDetailPage';
+import { DiscoveryPage } from './pages/DiscoveryPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TemplatesPage } from './pages/TemplatesPage';
 import { WorkbenchPage } from './pages/WorkbenchPage';
 
-type NavTab = 'workbench' | 'catalog' | 'assets' | 'cases' | 'templates' | 'settings' | 'complaint';
+type NavTab = 'workbench' | 'discovery' | 'catalog' | 'assets' | 'cases' | 'templates' | 'settings' | 'complaint';
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'workbench', label: '工作台总览', icon: LayoutDashboard },
+  { id: 'discovery', label: '浅层合规排查', icon: Radar },
   { id: 'catalog', label: '境内渠道目录', icon: Globe },
   { id: 'assets', label: '权利与游戏档案', icon: Award },
   { id: 'cases', label: '案件与取证拆组', icon: FolderKanban },
@@ -87,6 +90,7 @@ export function App() {
       <main className="flex-1 min-w-0 p-6 lg:p-8 overflow-y-auto">
         <div className="max-w-7xl mx-auto">
           {activeTab === 'workbench' && <WorkbenchPage onNavigate={handleNavigate} />}
+          {activeTab === 'discovery' && <DiscoveryPage onGoToCases={() => setActiveTab('cases')} />}
           {activeTab === 'catalog' && <CatalogPage />}
           {activeTab === 'assets' && <AssetsPage />}
           {activeTab === 'cases' && (

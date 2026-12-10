@@ -29,6 +29,43 @@ describe('中国游戏维权与侵权下架工作台 - 完整验收测试（GPT 
       dataDir,
       vaultKeyDir: vaultDir,
       logger: false,
+      fetchFn: (async (url: string | URL) => {
+        const u = String(url);
+        if (u.includes('itunes.apple.com/search')) {
+          return new Response(
+            JSON.stringify({
+              results: [
+                {
+                  trackName: '星穹纪元（官方正版）',
+                  bundleId: 'com.star.official',
+                  sellerName: '星辰官方发行',
+                  trackViewUrl: 'https://apps.apple.com/cn/app/id1000001',
+                  releaseDate: '2024-01-10T00:00:00Z',
+                  artworkUrl100: 'https://example.com/icon1.png',
+                },
+                {
+                  trackName: '星穹纪元BT变态版',
+                  bundleId: 'com.pirate.starbt',
+                  sellerName: '某盗版壳公司',
+                  trackViewUrl: 'https://apps.apple.com/cn/app/id9999999',
+                  releaseDate: '2026-11-01T00:00:00Z',
+                  artworkUrl100: 'https://example.com/icon2.png',
+                },
+              ],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (u.includes('store.steampowered.com/api/storesearch')) {
+          return new Response(
+            JSON.stringify({
+              items: [{ id: 1234567, name: 'Frostbound', tiny_image: 'https://example.com/steam.png' }],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response('{}', { status: 404 });
+      }) as unknown as typeof fetch,
       smtpTransporterFactory: () =>
         ({
           sendMail: async (mailOptions: any) => {
@@ -587,5 +624,105 @@ describe('中国游戏维权与侵权下架工作台 - 完整验收测试（GPT 
     const sendOut = JSON.parse((approvedSend?.result as any).content[0].text);
     assert.equal(sendOut.status, 'SUCCEEDED');
     assert.equal(sendOut.effectiveTo, 'dmca@taptap.com');
+  });
+
+  it('7. 浅层合规排查（Apple App Store 中国区 API + Steam + 公开直达矩阵 + URL 自动识别 + 一键转入案件）', async () => {
+    const provRes = await app.inject({ method: 'GET', url: '/api/discovery/providers' });
+    assert.equal(provRes.statusCode, 200);
+    assert.ok(provRes.json().providers.some((p: any) => p.id === 'apple_appstore_cn'));
+
+    const games = (await app.inject({ method: 'GET', url: '/api/games' })).json();
+    const starGame = games.find((g: any) => g.name === '星穹纪元');
+    const cases = (await app.inject({ method: 'GET', url: '/api/cases' })).json();
+    const starCase = cases.find((c: any) => c.game_id === starGame.id);
+
+    // 1) 执行浅层排查：自动识别官方白名单，区分正版与疑似盗版，并返回 12 组境内渠道直达检索链接
+    const scanRes = await app.inject({
+      method: 'POST',
+      url: '/api/discovery/scan',
+      payload: { keyword: '星穹纪元', game_id: starGame.id },
+    });
+    assert.equal(scanRes.statusCode, 200);
+    const scanBody = scanRes.json();
+    assert.ok(scanBody.shortcuts.length >= 12);
+
+    const officialLead = scanBody.leads.find((l: any) => l.platformIdentifier === 'com.star.official');
+    const pirateLead = scanBody.leads.find((l: any) => l.platformIdentifier === 'com.pirate.starbt');
+    assert.equal(officialLead.matchedWhitelist, true);
+    assert.equal(pirateLead.matchedWhitelist, false);
+
+    // 2) URL 自动推断平台业务线与包名/AppID
+    const inferMi = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/discovery/infer-route',
+        payload: { url: 'https://app.mi.com/details?id=com.pirate.demo' },
+      })
+    ).json();
+    assert.equal(inferMi.routeId, 'rt-xiaomi-game');
+    assert.equal(inferMi.extractedIdentifier, 'com.pirate.demo');
+
+    const inferTap = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/discovery/infer-route',
+        payload: { url: 'https://www.taptap.cn/app/654321' },
+      })
+    ).json();
+    assert.equal(inferTap.routeId, 'rt-taptap-game');
+    assert.equal(inferTap.extractedIdentifier, '654321');
+
+    // 3) 一键将疑似盗版线索转入案件目标（重复转入自动去重）
+    const promote1 = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/discovery/promote-to-case',
+        payload: {
+          case_id: starCase.id,
+          leads: [
+            {
+              route_id: pirateLead.routeId,
+              target_name: pirateLead.targetName,
+              raw_url: pirateLead.rawUrl,
+              platform_identifier: pirateLead.platformIdentifier,
+              publisher_displayed: pirateLead.publisherDisplayed,
+            },
+          ],
+        },
+      })
+    ).json();
+    assert.equal(promote1.inserted, 1);
+
+    const promote2 = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/discovery/promote-to-case',
+        payload: {
+          case_id: starCase.id,
+          leads: [
+            {
+              route_id: pirateLead.routeId,
+              target_name: pirateLead.targetName,
+              raw_url: pirateLead.rawUrl,
+              platform_identifier: pirateLead.platformIdentifier,
+              publisher_displayed: pirateLead.publisherDisplayed,
+            },
+          ],
+        },
+      })
+    ).json();
+    assert.equal(promote2.inserted, 0);
+    assert.equal(promote2.skippedDup, 1);
+
+    // 4) MCP shallow_scan_platforms 工具端到端调用
+    const mcpScan = await handleMcpRequest(app, ctx, {
+      jsonrpc: '2.0',
+      id: 9,
+      method: 'tools/call',
+      params: { name: 'shallow_scan_platforms', arguments: { keyword: '星穹纪元', game_id: starGame.id } },
+    });
+    assert.equal((mcpScan?.result as any).isError, false);
+    const mcpData = JSON.parse((mcpScan?.result as any).content[0].text);
+    assert.ok(mcpData.leads.length >= 2 && mcpData.shortcuts.length >= 12);
   });
 });

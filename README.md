@@ -58,7 +58,14 @@ MCP 配置示例（Claude Code / Codex / Antigravity / Cursor）：
 }
 ```
 
-### 6. 三套独立状态机与完整跟进闭环
+### 6. 浅层合规排查与可扩展 Provider 插件接口
+- **内置浅层排查**（不绕过登录、验证码或反爬限制）：
+  - 调用 **Apple App Store 中国区官方公开 iTunes Search API** 与 **Steam 公开检索接口**实时检索疑似同名/近似名应用，并自动比对自家授权白名单标记防误伤；
+  - 自动生成 TapTap、小米、应用宝、九游、4399、好游快爆、7723、B站、华为、OPPO/vivo/荣耀、小游戏与百度网盘的**公开检索直达矩阵**；
+  - 支持粘贴任意发现的疑似侵权链接，自动推断所属渠道 `route_id` 及包名/AppID，并**一键转入案件目标**。
+- **深层排查留给开发者按需扩展**：[server/services/discovery.ts](./server/services/discovery.ts) 暴露标准 `DiscoveryProvider` 接口与 `DiscoveryRegistry` 注册表（亦可通过 `buildApp({ extraDiscoveryProviders })` 注入），开发者可自行对接商业买量素材情报 API、图像/图标相似度服务或自建巡检管道。
+
+### 7. 三套独立状态机与完整跟进闭环
 - 严格区分：**提交状态**（SMTP 已接收 ≠ 平台受理）、**平台处理状态**、**目标线上复核状态**（单次 404 ≠ 维权成功）。
 - 一键切换引用原工单号的**补正函 / 催办函 / 撤回函 / 反通知异议回应函**；收到反通知自动阻断盲目重发。
 - 支持 SQLite `VACUUM INTO` + 全量证据文件 SHA-256 一致性备份与校验恢复。

@@ -31,6 +31,7 @@ description: >-
 
 AI 按以下 5 步依次调用 MCP 工具：
 
+0. **（可选）浅层合规排查**：如用户尚未集齐侵权链接，先调用 `shallow_scan_platforms` 通过 Apple App Store 中国区官方 API、Steam 公开检索与境内渠道公开直达链接排查候选线索，交由用户确认后再入案。
 1. **检索目标平台业务线**：调用 `search_china_game_platforms` 精准匹配各平台对应的业务线 `route_id`（严禁把广告素材、应用商店、小游戏、名称抢注混投）。
 2. **建主体与游戏档案**：调用 `upsert_party_and_game`。
    - **国内游戏**：登记 `SOFTWARE_COPYRIGHT` / `ART_AUDIO_COPYRIGHT` / `TRADEMARK` / `GAME_ISBN_APPROVAL`。

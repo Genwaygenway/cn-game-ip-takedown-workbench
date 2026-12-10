@@ -15,9 +15,11 @@ import { registerCaseRoutes } from './routes/cases.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
 import { registerComplaintRoutes } from './routes/complaints.js';
 import { registerDashboardRoutes } from './routes/dashboard.js';
+import { registerDiscoveryRoutes } from './routes/discovery.js';
 import { registerSettingsRoutes } from './routes/settings.js';
 import { registerTemplateRoutes } from './routes/templates.js';
 import { BlobStore } from './services/blobs.js';
+import { DiscoveryRegistry, type DiscoveryProvider } from './services/discovery.js';
 import type { SmtpConfigDecrypted } from './services/email.js';
 
 export interface BuildAppOptions {
@@ -26,6 +28,8 @@ export interface BuildAppOptions {
   vaultKeyDir?: string;
   clientDistDir?: string;
   logger?: boolean;
+  fetchFn?: typeof fetch;
+  extraDiscoveryProviders?: DiscoveryProvider[];
   smtpTransporterFactory?: (cfg: SmtpConfigDecrypted) => Transporter;
 }
 
@@ -38,11 +42,17 @@ export async function buildApp(options: BuildAppOptions): Promise<{ app: Fastify
 
   const blobs = new BlobStore(options.dataDir);
   const vault = new SecretVault(options.vaultKeyDir);
+  const discovery = new DiscoveryRegistry();
+  for (const provider of options.extraDiscoveryProviders ?? []) {
+    discovery.register(provider);
+  }
   const ctx: AppContext = {
     db,
     blobs,
     vault,
+    discovery,
     dataDir: options.dataDir,
+    fetchFn: options.fetchFn,
     smtpTransporterFactory: options.smtpTransporterFactory,
   };
 
@@ -84,6 +94,7 @@ export async function buildApp(options: BuildAppOptions): Promise<{ app: Fastify
   }));
 
   registerDashboardRoutes(app, ctx);
+  registerDiscoveryRoutes(app, ctx);
   registerCatalogRoutes(app, ctx);
   registerAssetRoutes(app, ctx);
   registerCaseRoutes(app, ctx);
