@@ -1143,11 +1143,13 @@
       "service_name": "虫虫助手",
       "category": "AGGREGATOR_BOX",
       "procedure_type": "RIGHTS_INFRINGEMENT",
-      "strategy": "UNAVAILABLE_PENDING",
-      "verification_status": "PENDING_VERIFICATION",
+      "strategy": "EMAIL_ONLY",
+      "verification_status": "VERIFIED_OFFICIAL",
       "operation_status": "ACTIVE",
-      "primary_email": "",
-      "alternative_emails": [],
+      "primary_email": "feedback@ccplay.cn",
+      "alternative_emails": [
+        "service@ccplay.cn"
+      ],
       "cc_emails": [],
       "conditional_email": "",
       "conditional_email_rule": "",
@@ -1155,21 +1157,22 @@
       "portal_login_required": false,
       "postal_address": "",
       "official_source_url": "https://www.ccplay.cn/",
-      "verified_at": "2026-12-10",
-      "verified_scope": "需通过官网客服或 App 反馈核实最新版权邮箱",
-      "subject_pattern": "",
-      "filing_guide": "提交前请确认该游戏系平台托管包体还是用户上传资源，核实官方最新版权收件邮箱后再发送。",
+      "verified_at": "2026-12-11",
+      "verified_scope": "虫虫助手（厦门市虫虫网络科技有限公司）官方公示侵权/版权下架反馈邮箱（客服电话 0592-3278921）",
+      "subject_pattern": "版权/侵权下架投诉 - {{game_name}} - {{target_name}}",
+      "filing_guide": "1. 发送侵权/版权下架邮件至 feedback@ccplay.cn（客服咨询邮箱 service@ccplay.cn，官方客服电话 0592-3278921）。\n2. 邮件需附带权属证明（软著/商标证书、独家代理授权书等）、虫虫助手平台侵权游戏/软件详情页链接及包名截图、权利人主体身份证明（营业执照或身份证）及纸质盖章/签字扫描件。",
       "required_fields": [
         "主体资质",
         "权属证明",
-        "游戏详情页链接与包名"
+        "游戏详情页链接与包名",
+        "盖章/签字说明"
       ],
       "max_attachment_mb": 15,
       "allow_zip_upload": true,
       "deadline_note": "",
       "deadline_conflict": false,
       "custom_undertaking_warning": "",
-      "can_direct_email": false
+      "can_direct_email": true
     },
     {
       "id": "rt-ghzs",
