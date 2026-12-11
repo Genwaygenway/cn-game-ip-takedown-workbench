@@ -1040,11 +1040,13 @@
       "service_name": "233 乐园",
       "category": "ANDROID_COMMUNITY",
       "procedure_type": "RIGHTS_INFRINGEMENT",
-      "strategy": "UNAVAILABLE_PENDING",
-      "verification_status": "PENDING_VERIFICATION",
+      "strategy": "EMAIL_ONLY",
+      "verification_status": "VERIFIED_OFFICIAL",
       "operation_status": "ACTIVE",
-      "primary_email": "",
-      "alternative_emails": [],
+      "primary_email": "iptousu@appshahe.com",
+      "alternative_emails": [
+        "233kefu@metaapp.cn"
+      ],
       "cc_emails": [],
       "conditional_email": "",
       "conditional_email_rule": "",
@@ -1052,10 +1054,10 @@
       "portal_login_required": false,
       "postal_address": "",
       "official_source_url": "https://www.233leyuan.com/",
-      "verified_at": "2026-12-10",
-      "verified_scope": "官方 App 内客服与官网反馈渠道为主，版权专用直投邮箱待核验",
-      "subject_pattern": "",
-      "filing_guide": "请先通过 233 乐园 App「设置 -> 意见反馈/客服中心」或官网获取当前法务收件邮箱，核验后可在私有覆盖层启用直发。",
+      "verified_at": "2026-12-11",
+      "verified_scope": "233 乐园（北京龙境互动科技有限公司）官方游戏侵权/版权投诉邮箱（纠纷处理电话 400-660-0910）",
+      "subject_pattern": "版权/侵权投诉 - {{game_name}} - {{target_name}}",
+      "filing_guide": "1. 发送版权/侵权投诉邮件至 iptousu@appshahe.com（客服邮箱 233kefu@metaapp.cn，官方纠纷处理及举报电话 400-660-0910，工作日 9:00-12:30、14:00-18:00）。\n2. 邮件需附带权利人主体资质、权属证明、233 乐园内涉侵权游戏 ID 及页面截图。",
       "required_fields": [
         "主体资质",
         "权属证明",
@@ -1066,7 +1068,7 @@
       "deadline_note": "",
       "deadline_conflict": false,
       "custom_undertaking_warning": "",
-      "can_direct_email": false
+      "can_direct_email": true
     },
     {
       "id": "rt-wandoujia",
