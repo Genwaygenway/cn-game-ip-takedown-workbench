@@ -653,11 +653,13 @@
       "service_name": "魅族应用商店 / 魅族游戏中心",
       "category": "OEM_STORE",
       "procedure_type": "RIGHTS_INFRINGEMENT",
-      "strategy": "UNAVAILABLE_PENDING",
-      "verification_status": "PENDING_VERIFICATION",
+      "strategy": "EMAIL_ONLY",
+      "verification_status": "VERIFIED_OFFICIAL",
       "operation_status": "ACTIVE",
-      "primary_email": "",
-      "alternative_emails": [],
+      "primary_email": "ipr@xjmz.com",
+      "alternative_emails": [
+        "IP@xjmz.com"
+      ],
       "cc_emails": [],
       "conditional_email": "",
       "conditional_email_rule": "",
@@ -665,21 +667,22 @@
       "portal_login_required": false,
       "postal_address": "",
       "official_source_url": "https://open.flyme.cn/",
-      "verified_at": "2026-12-10",
-      "verified_scope": "待人工核验当前星纪魅族开放平台最新侵权直投邮箱/工单",
-      "subject_pattern": "",
-      "filing_guide": "请先登录魅族开放平台查看当前《侵权投诉指引》，确认有效入口后可在「渠道目录」中通过私有覆盖层补充联系邮箱。当前禁止自动发信。",
+      "verified_at": "2026-12-11",
+      "verified_scope": "星纪魅族（Flyme 开放平台）应用商店/游戏中心官方应用侵权申诉邮箱",
+      "subject_pattern": "应用侵权申诉 - {{game_name}} vs {{target_name}}",
+      "filing_guide": "1. 发送邮件至 ipr@xjmz.com（通用知识产权邮箱 IP@xjmz.com），邮件主题建议：应用侵权申诉 - [被侵权应用名称] vs [侵权应用名称]。\n2. 正文需提供被侵权应用与侵权应用的名称、包名、线上链接，以及投诉人联系方式（电话/QQ/邮箱）。\n3. 附件需提供权属证明（如商标注册证、版权证书等）及具体侵权事实证明资料；魅族通常在收到有效材料后 2 个工作日内给予初步反馈。",
       "required_fields": [
         "主体资质",
         "权属证明",
-        "侵权包名与链接"
+        "侵权包名与链接",
+        "联系方式"
       ],
       "max_attachment_mb": 15,
       "allow_zip_upload": true,
-      "deadline_note": "",
+      "deadline_note": "收到有效材料后通常 2 个工作日内给予初步反馈",
       "deadline_conflict": false,
       "custom_undertaking_warning": "",
-      "can_direct_email": false
+      "can_direct_email": true
     },
     {
       "id": "rt-lenovo-store",
