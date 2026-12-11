@@ -1,18 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Database, KeyRound, Mail, Shield, Wifi } from 'lucide-react';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 
 const SMTP_PRESETS = [
-  { label: '腾讯企业邮', host: 'smtp.exmail.qq.com', port: 465, secure: true },
-  { label: 'QQ 邮箱（需授权码）', host: 'smtp.qq.com', port: 465, secure: true },
-  { label: '网易企业邮', host: 'smtphz.qiye.163.com', port: 465, secure: true },
-  { label: '网易 163 邮箱', host: 'smtp.163.com', port: 465, secure: true },
-  { label: '阿里企业邮', host: 'smtp.qiye.aliyun.com', port: 465, secure: true },
+  { label: 'Gmail (App Password)', host: 'smtp.gmail.com', port: 465, secure: true },
+  { label: 'Microsoft 365 / Outlook', host: 'smtp.office365.com', port: 587, secure: false },
+  { label: 'Tencent Exmail', host: 'smtp.exmail.qq.com', port: 465, secure: true },
+  { label: 'QQ Mail', host: 'smtp.qq.com', port: 465, secure: true },
+  { label: 'NetEase Exmail', host: 'smtphz.qiye.163.com', port: 465, secure: true },
+  { label: 'Alibaba Exmail', host: 'smtp.qiye.aliyun.com', port: 465, secure: true },
 ];
 
 export function SettingsPage() {
+  const { t } = useI18n();
   const [smtp, setSmtp] = useState({
-    host: 'smtp.exmail.qq.com',
+    host: 'smtp.gmail.com',
     port: 465,
     secure: true,
     user: '',
@@ -80,18 +83,18 @@ export function SettingsPage() {
         fromEmail: smtp.fromEmail,
         replyTo: smtp.replyTo,
       });
-      setMsg('SMTP 配置已通过本地 AES-256-GCM 加密保存（密码不会回显至前端或日志）。');
+      setMsg(t('settings.smtp.savedMsg'));
       await load();
     } catch (err: any) {
-      setMsg(`保存失败：${err.message}`);
+      setMsg(t('settings.smtp.saveErr', { err: err.message }));
     }
   };
 
   const handleVerifySmtp = async () => {
-    setVerifyMsg('正在测试 SMTP 握手与认证...');
+    setVerifyMsg(t('settings.smtp.verifying'));
     try {
       const res = await api.post('/api/settings/smtp/verify');
-      setVerifyMsg(res.ok ? `✅ ${res.message}` : `❌ 连接失败：${res.message}`);
+      setVerifyMsg(res.ok ? `✅ ${res.message}` : `❌ ${t('settings.smtp.verifyFail', { err: res.message })}`);
     } catch (err: any) {
       setVerifyMsg(`❌ ${err.message}`);
     }
@@ -109,40 +112,37 @@ export function SettingsPage() {
       maxEncodedEmailMb: Number(policy.maxEncodedEmailMb),
       testWhitelistEmails: emails,
     });
-    setMsg('发送保护策略与测试白名单已保存。');
+    setMsg(t('settings.policy.savedMsg'));
     await load();
   };
 
   const handleCreateBackup = async () => {
     const res = await api.post('/api/settings/backup');
-    setMsg(`一致性全量备份完成！包含 SQLite 快照与 ${res.manifest.blobs.length} 份证据文件（路径：${res.backupDir}）`);
+    setMsg(t('settings.backup.done', { count: res.manifest.blobs.length, dir: res.backupDir }));
     await load();
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">安全设置、加密 SMTP 与一致性备份</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          默认仅监听 127.0.0.1 并校验 Host/Origin 防跨站诱导发信；SMTP 凭证本地 AES-256-GCM 加密存储
-        </p>
+        <h1 className="text-xl font-bold text-slate-900">{t('settings.title')}</h1>
+        <p className="text-sm text-slate-500 mt-0.5">{t('settings.subtitle')}</p>
       </div>
 
       {msg && (
         <div className="rounded-xl bg-indigo-50 border border-indigo-200 px-4 py-3 text-xs text-indigo-900 flex items-center justify-between">
           <span>{msg}</span>
           <button onClick={() => setMsg('')} className="underline cursor-pointer">
-            关闭
+            {t('common.close')}
           </button>
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* 加密 SMTP 配置 */}
         <form onSubmit={handleSaveSmtp} className="card p-5 space-y-3">
           <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
             <Mail className="w-4 h-4 text-indigo-600" />
-            发信邮箱 SMTP 配置（可选，不配置也可离线导出材料包）
+            {t('settings.smtp.title')}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {SMTP_PRESETS.map((p) => (
@@ -158,25 +158,28 @@ export function SettingsPage() {
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2">
-              <label className="label">SMTP 主机 *</label>
+              <label className="label">{t('settings.smtp.host')}</label>
               <input required className="input font-mono" value={smtp.host} onChange={(e) => setSmtp({ ...smtp, host: e.target.value })} />
             </div>
             <div>
-              <label className="label">端口 *</label>
+              <label className="label">{t('settings.smtp.port')}</label>
               <input required type="number" className="input font-mono" value={smtp.port} onChange={(e) => setSmtp({ ...smtp, port: Number(e.target.value) })} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label">登录账号（邮箱）*</label>
+              <label className="label">{t('settings.smtp.user')}</label>
               <input required className="input font-mono" value={smtp.user} onChange={(e) => setSmtp({ ...smtp, user: e.target.value })} />
             </div>
             <div>
-              <label className="label">密码 / 授权码 {smtp.hasPassword ? '（已加密保存，留空不修改）' : '*'}</label>
+              <label className="label">
+                {t('settings.smtp.pass')}
+                {smtp.hasPassword ? t('settings.smtp.passSaved') : ' *'}
+              </label>
               <input
                 type="password"
                 className="input font-mono"
-                placeholder={smtp.hasPassword ? '••••••••••••' : '输入邮箱 SMTP 授权码'}
+                placeholder={smtp.hasPassword ? '••••••••••••' : t('settings.smtp.passPlaceholder')}
                 value={smtp.pass}
                 onChange={(e) => setSmtp({ ...smtp, pass: e.target.value })}
               />
@@ -184,53 +187,52 @@ export function SettingsPage() {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label">发件显示名称</label>
-              <input className="input" placeholder="如：XX公司法务维权部" value={smtp.fromName} onChange={(e) => setSmtp({ ...smtp, fromName: e.target.value })} />
+              <label className="label">{t('settings.smtp.fromName')}</label>
+              <input className="input" placeholder={t('settings.smtp.fromNamePlaceholder')} value={smtp.fromName} onChange={(e) => setSmtp({ ...smtp, fromName: e.target.value })} />
             </div>
             <div>
-              <label className="label">发件邮箱地址 *</label>
+              <label className="label">{t('settings.smtp.fromEmail')}</label>
               <input required type="email" className="input font-mono" value={smtp.fromEmail} onChange={(e) => setSmtp({ ...smtp, fromEmail: e.target.value })} />
             </div>
           </div>
           <label className="flex items-center gap-2 text-xs text-slate-700">
             <input type="checkbox" checked={smtp.secure} onChange={(e) => setSmtp({ ...smtp, secure: e.target.checked })} />
-            使用 SSL/TLS 加密连接（端口 465 勾选，587 取消）
+            {t('settings.smtp.secure')}
           </label>
           {verifyMsg && <div className="text-xs bg-slate-50 border border-slate-200 rounded p-2.5">{verifyMsg}</div>}
           <div className="flex gap-2">
             <button type="submit" className="btn-primary">
               <KeyRound className="w-4 h-4" />
-              加密保存 SMTP
+              {t('settings.smtp.save')}
             </button>
             <button type="button" onClick={handleVerifySmtp} className="btn-secondary">
               <Wifi className="w-4 h-4" />
-              测试连接与认证
+              {t('settings.smtp.verify')}
             </button>
           </div>
         </form>
 
-        {/* 限流与测试白名单 */}
         <form onSubmit={handleSavePolicy} className="card p-5 space-y-3">
           <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
             <Shield className="w-4 h-4 text-emerald-600" />
-            防滥用保护策略与测试发信白名单
+            {t('settings.policy.title')}
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="label">单批平台数上限</label>
+              <label className="label">{t('settings.policy.maxBatch')}</label>
               <input type="number" className="input" value={policy.maxBatchSize} onChange={(e) => setPolicy({ ...policy, maxBatchSize: Number(e.target.value) })} />
             </div>
             <div>
-              <label className="label">发信间隔（秒）</label>
+              <label className="label">{t('settings.policy.delay')}</label>
               <input type="number" className="input" value={policy.delaySecondsBetweenEmails} onChange={(e) => setPolicy({ ...policy, delaySecondsBetweenEmails: Number(e.target.value) })} />
             </div>
             <div>
-              <label className="label">编码邮件上限(MB)</label>
+              <label className="label">{t('settings.policy.maxMb')}</label>
               <input type="number" className="input" value={policy.maxEncodedEmailMb} onChange={(e) => setPolicy({ ...policy, maxEncodedEmailMb: Number(e.target.value) })} />
             </div>
           </div>
           <div>
-            <label className="label">测试发信白名单邮箱（逗号分隔；执行「测试发信」时将强制拦截真实平台收件人并投递到此名单）</label>
+            <label className="label">{t('settings.policy.whitelist')}</label>
             <textarea
               className="input font-mono text-xs h-24"
               placeholder="test-legal@yourcompany.com, qa@yourcompany.com"
@@ -240,30 +242,34 @@ export function SettingsPage() {
           </div>
           <button type="submit" className="btn-primary">
             <CheckCircle2 className="w-4 h-4" />
-            保存发送保护策略
+            {t('settings.policy.save')}
           </button>
         </form>
       </div>
 
-      {/* 一致性备份 */}
+      {/* Consistent backups */}
       <div className="card p-5 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
             <Database className="w-4 h-4 text-indigo-600" />
-            一致性全量备份（SQLite VACUUM INTO + 全部证据 Blob + SHA-256 清单）
+            {t('settings.backup.title')}
           </div>
           <button onClick={handleCreateBackup} className="btn-primary text-xs">
-            立即创建一致性备份
+            {t('settings.backup.btn')}
           </button>
         </div>
         <div className="divide-y divide-slate-100 text-xs">
-          {backups.length === 0 && <div className="text-slate-400 py-4 text-center">暂无本地备份记录</div>}
+          {backups.length === 0 && <div className="text-slate-400 py-4 text-center">{t('settings.backup.empty')}</div>}
           {backups.map((b) => (
             <div key={b.name} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="font-mono font-semibold text-slate-800">{b.name}</div>
                 <div className="text-slate-500 mt-0.5">
-                  数据库 {(b.dbSizeBytes / 1024).toFixed(1)} KB · 证据文件 {b.blobs?.length ?? 0} 份 · DB SHA-256: {String(b.dbSha256).slice(0, 16)}...
+                  {t('settings.backup.meta', {
+                    kb: (b.dbSizeBytes / 1024).toFixed(1),
+                    count: b.blobs?.length ?? 0,
+                    hash: String(b.dbSha256).slice(0, 16),
+                  })}
                 </div>
               </div>
               <div className="font-mono text-[11px] text-slate-400">{b.path}</div>
@@ -272,9 +278,9 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {/* 只追加审计日志 */}
+      {/* Audit log */}
       <div className="card p-5 space-y-3">
-        <h2 className="font-semibold text-sm text-slate-900">本地操作审计留痕（最近 100 条）</h2>
+        <h2 className="font-semibold text-sm text-slate-900">{t('settings.audit.title')}</h2>
         <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs">
           {audit.map((ev) => (
             <div key={ev.id} className="py-2 flex items-center justify-between gap-4">

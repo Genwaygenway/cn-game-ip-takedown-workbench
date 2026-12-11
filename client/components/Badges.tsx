@@ -1,20 +1,16 @@
 import React from 'react';
-import {
-  OPERATION_STATUS_LABELS,
-  PLATFORM_STATUS_LABELS,
-  ROUTE_STRATEGY_LABELS,
-  SUBMISSION_STATUS_LABELS,
-  TARGET_OBSERVATION_LABELS,
-  VERIFICATION_STATUS_LABELS,
-  type OperationStatus,
-  type PlatformStatus,
-  type RouteStrategy,
-  type SubmissionStatus,
-  type TargetObservationStatus,
-  type VerificationStatus,
+import type {
+  OperationStatus,
+  PlatformStatus,
+  RouteStrategy,
+  SubmissionStatus,
+  TargetObservationStatus,
+  VerificationStatus,
 } from '../../shared/types';
+import { useI18n } from '../i18n';
 
 export function VerificationBadge({ status }: { status: VerificationStatus }) {
+  const { enumLabel } = useI18n();
   const styles: Record<VerificationStatus, string> = {
     VERIFIED_OFFICIAL: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     OFFICIAL_GENERAL_REVIEW_NEEDED: 'bg-amber-50 text-amber-800 border-amber-200',
@@ -23,12 +19,13 @@ export function VerificationBadge({ status }: { status: VerificationStatus }) {
   };
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${styles[status] || styles.PENDING_VERIFICATION}`}>
-      {VERIFICATION_STATUS_LABELS[status] || status}
+      {enumLabel('verification', status)}
     </span>
   );
 }
 
 export function StrategyBadge({ strategy }: { strategy: RouteStrategy }) {
+  const { enumLabel } = useI18n();
   const styles: Record<RouteStrategy, string> = {
     EMAIL_ONLY: 'bg-indigo-50 text-indigo-700 border-indigo-200',
     EMAIL_WITH_CC: 'bg-violet-50 text-violet-700 border-violet-200',
@@ -40,12 +37,13 @@ export function StrategyBadge({ strategy }: { strategy: RouteStrategy }) {
   };
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${styles[strategy] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
-      {ROUTE_STRATEGY_LABELS[strategy] || strategy}
+      {enumLabel('strategy', strategy)}
     </span>
   );
 }
 
 export function OperationBadge({ status }: { status: OperationStatus }) {
+  const { enumLabel } = useI18n();
   if (status === 'ACTIVE') return null;
   const style =
     status === 'HISTORICAL'
@@ -53,12 +51,13 @@ export function OperationBadge({ status }: { status: OperationStatus }) {
       : 'bg-amber-50 text-amber-800 border-amber-200';
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${style}`}>
-      {OPERATION_STATUS_LABELS[status] || status}
+      {enumLabel('operation', status)}
     </span>
   );
 }
 
 export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) {
+  const { enumLabel } = useI18n();
   const styles: Record<SubmissionStatus, string> = {
     DRAFT: 'bg-slate-100 text-slate-700 border-slate-200',
     READY_FOR_REVIEW: 'bg-amber-50 text-amber-800 border-amber-200',
@@ -72,12 +71,13 @@ export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) 
   };
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${styles[status] || styles.DRAFT}`}>
-      {SUBMISSION_STATUS_LABELS[status] || status}
+      {enumLabel('submission', status)}
     </span>
   );
 }
 
 export function PlatformStatusBadge({ status }: { status: PlatformStatus }) {
+  const { enumLabel } = useI18n();
   const styles: Record<PlatformStatus, string> = {
     NOT_SUBMITTED: 'bg-slate-100 text-slate-600 border-slate-200',
     SUBMITTED_PENDING_ACCEPTANCE: 'bg-sky-50 text-sky-700 border-sky-200',
@@ -92,12 +92,13 @@ export function PlatformStatusBadge({ status }: { status: PlatformStatus }) {
   };
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${styles[status] || styles.NOT_SUBMITTED}`}>
-      {PLATFORM_STATUS_LABELS[status] || status}
+      {enumLabel('platform', status)}
     </span>
   );
 }
 
 export function ObservationBadge({ status }: { status: TargetObservationStatus }) {
+  const { enumLabel } = useI18n();
   const styles: Record<TargetObservationStatus, string> = {
     ONLINE_CONFIRMED: 'bg-rose-50 text-rose-700 border-rose-200',
     TEMPORARILY_UNAVAILABLE_404: 'bg-amber-50 text-amber-800 border-amber-200',
@@ -107,7 +108,7 @@ export function ObservationBadge({ status }: { status: TargetObservationStatus }
   };
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${styles[status] || styles.ONLINE_CONFIRMED}`}>
-      {TARGET_OBSERVATION_LABELS[status] || status}
+      {enumLabel('observation', status)}
     </span>
   );
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, FileText, Save } from 'lucide-react';
-import { TEMPLATE_CATEGORY_LABELS, type TemplateCategory } from '../../shared/types';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 
 const AVAILABLE_VARS = [
   '{{game_name}}',
@@ -25,6 +25,7 @@ const AVAILABLE_VARS = [
 ];
 
 export function TemplatesPage() {
+  const { t, enumLabel } = useI18n();
   const [templates, setTemplates] = useState<any[]>([]);
   const [clauses, setClauses] = useState<any[]>([]);
   const [selected, setSelected] = useState<any>(null);
@@ -33,13 +34,13 @@ export function TemplatesPage() {
   const [savedMsg, setSavedMsg] = useState('');
 
   const load = async () => {
-    const [t, lc] = await Promise.all([api.get('/api/templates'), api.get('/api/legal-clauses')]);
-    setTemplates(t);
+    const [tpls, lc] = await Promise.all([api.get('/api/templates'), api.get('/api/legal-clauses')]);
+    setTemplates(tpls);
     setClauses(lc);
-    if (!selected && t[0]) {
-      setSelected(t[0]);
-      setSubjectTpl(t[0].subject_template);
-      setBodyTpl(t[0].body_template);
+    if (!selected && tpls[0]) {
+      setSelected(tpls[0]);
+      setSubjectTpl(tpls[0].subject_template);
+      setBodyTpl(tpls[0].body_template);
     }
   };
 
@@ -54,7 +55,7 @@ export function TemplatesPage() {
       body_template: bodyTpl,
     });
     setSelected(updated);
-    setSavedMsg(`已保存模板至 v${updated.version}（纯安全变量插值，禁止执行任意脚本）`);
+    setSavedMsg(t('templates.saved', { version: updated.version }));
     setTimeout(() => setSavedMsg(''), 3000);
     await load();
   };
@@ -62,32 +63,30 @@ export function TemplatesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">通知函模板中心与版本化法律条款库</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          覆盖正式下架通知、补正、催办、撤回与反通知回应 5 类文书；法律条款单独版本化管理（含 2025 年新版《反不正当竞争法》第 7 条）
-        </p>
+        <h1 className="text-xl font-bold text-slate-900">{t('templates.title')}</h1>
+        <p className="text-sm text-slate-500 mt-0.5">{t('templates.subtitle')}</p>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
         <div className="card overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 text-xs font-semibold text-slate-600 flex items-center gap-1.5">
             <FileText className="w-4 h-4 text-indigo-600" />
-            文书模板列表
+            {t('templates.listTitle')}
           </div>
           <div className="divide-y divide-slate-100">
-            {templates.map((t) => (
+            {templates.map((tpl) => (
               <div
-                key={t.id}
+                key={tpl.id}
                 onClick={() => {
-                  setSelected(t);
-                  setSubjectTpl(t.subject_template);
-                  setBodyTpl(t.body_template);
+                  setSelected(tpl);
+                  setSubjectTpl(tpl.subject_template);
+                  setBodyTpl(tpl.body_template);
                 }}
-                className={`p-3.5 cursor-pointer ${selected?.id === t.id ? 'bg-indigo-50/70' : 'hover:bg-slate-50'}`}
+                className={`p-3.5 cursor-pointer ${selected?.id === tpl.id ? 'bg-indigo-50/70' : 'hover:bg-slate-50'}`}
               >
-                <div className="font-semibold text-sm text-slate-900">{t.name}</div>
+                <div className="font-semibold text-sm text-slate-900">{tpl.name}</div>
                 <div className="text-xs text-slate-500 mt-0.5">
-                  {TEMPLATE_CATEGORY_LABELS[t.category as TemplateCategory]} · v{t.version}
+                  {enumLabel('template', tpl.category)} · v{tpl.version}
                 </div>
               </div>
             ))}
@@ -100,16 +99,16 @@ export function TemplatesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-bold text-base text-slate-900">{selected.name}</h2>
-                  <div className="text-xs text-slate-500">当前版本：v{selected.version}</div>
+                  <div className="text-xs text-slate-500">{t('templates.currentVersion', { version: selected.version })}</div>
                 </div>
                 <button onClick={handleSave} className="btn-primary">
                   <Save className="w-4 h-4" />
-                  保存为新版本
+                  {t('templates.btn.save')}
                 </button>
               </div>
               {savedMsg && <div className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">{savedMsg}</div>}
               <div>
-                <div className="text-xs text-slate-500 mb-1.5">点击插入安全变量占位符：</div>
+                <div className="text-xs text-slate-500 mb-1.5">{t('templates.varsHint')}</div>
                 <div className="flex flex-wrap gap-1.5">
                   {AVAILABLE_VARS.map((v) => (
                     <button
@@ -124,11 +123,11 @@ export function TemplatesPage() {
                 </div>
               </div>
               <div>
-                <label className="label">邮件/文书主题模板</label>
+                <label className="label">{t('templates.subjectLabel')}</label>
                 <input className="input font-mono text-xs" value={subjectTpl} onChange={(e) => setSubjectTpl(e.target.value)} />
               </div>
               <div>
-                <label className="label">正文模板</label>
+                <label className="label">{t('templates.bodyLabel')}</label>
                 <textarea className="input font-mono text-xs h-80 leading-relaxed" value={bodyTpl} onChange={(e) => setBodyTpl(e.target.value)} />
               </div>
             </>
@@ -136,22 +135,26 @@ export function TemplatesPage() {
         </div>
       </div>
 
-      {/* 版本化法律条款参考库 */}
+      {/* Versioned legal clauses */}
       <div className="card p-5 space-y-3">
         <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
           <BookOpen className="w-4 h-4 text-indigo-600" />
-          内置版本化中国法维权条款库（新建案件按权利类型精准勾选）
+          {t('templates.lawsTitle')}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {clauses.map((lc) => (
             <div key={lc.id} className="rounded-xl border border-slate-200 p-3.5 text-xs space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-slate-900">{lc.title}</span>
-                <span className="font-mono text-[11px] text-slate-400">施行：{lc.effective_date}</span>
+                <span className="font-mono text-[11px] text-slate-400 shrink-0">
+                  {t('templates.effective')} {lc.effective_date}
+                </span>
               </div>
               <div className="text-slate-600 leading-relaxed">{lc.clause_text}</div>
               {lc.caution_note && (
-                <div className="text-amber-800 bg-amber-50 rounded px-2 py-1">适用提示：{lc.caution_note}</div>
+                <div className="text-amber-800 bg-amber-50 rounded px-2 py-1">
+                  {t('templates.caution')} {lc.caution_note}
+                </div>
               )}
             </div>
           ))}

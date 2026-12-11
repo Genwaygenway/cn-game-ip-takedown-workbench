@@ -18,13 +18,13 @@ A local-first workbench for game developers, indie studios, publishers, and lega
 > All screenshots below use the built-in fictional overseas indie game demo (`Aurora Pixel Studio LLC` / `Neon Hollow`) with zero real credentials or private case files.
 
 ### 1. Overseas Rights Holder & Berne Convention Ownership Setup (No Domestic 软著/ISBN Required)
-![Overseas rights holder and ownership setup](./docs/screenshots/01-overseas-assets.png)
+![Overseas rights holder and ownership setup](./docs/screenshots/en-01-overseas-assets.png)
 
 ### 2. Multi-Platform Evidence Vault & Per-Service Isolated Complaint Splitting
-![Multi-platform isolated complaint splitting](./docs/screenshots/02-split-complaints.png)
+![Multi-platform isolated complaint splitting](./docs/screenshots/en-02-split-complaints.png)
 
 ### 3. 11-Point `SubmissionPolicy` Guardrails, Snapshot Hash Lock & Offline Dry-Run / Export
-![SubmissionPolicy checks and offline export](./docs/screenshots/03-review-and-export.png)
+![SubmissionPolicy checks and offline export](./docs/screenshots/en-03-review-and-export.png)
 
 ---
 
@@ -54,9 +54,10 @@ This workbench includes:
 - `OVERSEAS_FIRST_PUBLICATION` rights records (e.g., Steamworks / App Store Connect / Google Play Console earliest release proof & Git/source history),
 - A dedicated **Berne Convention Chinese-language takedown letter template** automatically selected when no domestic 软著 is registered.
 
-### 2. Current Language Scope (Honest Expectation)
-- The **Web UI** and **generated formal PDF / `.eml` takedown notices** are currently in **Simplified Chinese** (which mainland China platforms expect for takedown review).
-- You can inspect the structured catalog JSON ([catalog/cn-game-platforms.json](./catalog/cn-game-platforms.json)), run the built-in **overseas sample demo** with fictional data, or drive the workflow through your preferred AI assistant via the built-in **MCP Server** (`server/mcp.ts`).
+### 2. Multilingual Web UI (10 Languages) + Compliant Chinese Notice Export
+- **10-Language Web UI**: Built-in instant language switcher (and `?lang=en` URL support) covering **English, 简体中文, 繁體中文, 日本語, 한국어, Español, Deutsch, Français, Português (BR), and Русский** — auto-detecting your browser locale and defaulting to English for international developers.
+- **Compliant Chinese Output**: The generated formal PDF / `.eml` takedown letters remain in **Simplified Chinese**, which mainland China platform review teams expect.
+- You can inspect the structured catalog JSON ([catalog/cn-game-platforms.json](./catalog/cn-game-platforms.json)), run the built-in **fictional overseas indie demo**, or drive the workflow via the built-in **MCP Server** (`server/mcp.ts`).
 
 ---
 
@@ -95,7 +96,7 @@ npm run dev
 
 Open **`http://127.0.0.1:5173`** in your browser (local API runs on `http://127.0.0.1:3789`, bound to loopback with Host/Origin CSRF checks).
 
-- **Try safely with fictional data**: Open the Assets tab (`权利与游戏档案`) and click **"一键填充海外游戏示例（无软著版号）"** to walk through case creation, splitting, and offline PDF/EML/ZIP export without configuring SMTP or uploading any real documents.
+- **Try safely with fictional data**: Open the **Rights & Game Assets** tab and click **"Load Overseas Indie Demo (No CN Reg/ISBN)"** to walk through case creation, splitting, and offline PDF/EML/ZIP export without configuring SMTP or uploading any real documents.
 - **Offline vs. Network**: After `npm install`, case management and PDF/EML/ZIP exports run completely offline without SMTP. Shallow API discovery, real SMTP sending, and third-party cloud AI assistants require network access.
 
 ### Production Build & Verification

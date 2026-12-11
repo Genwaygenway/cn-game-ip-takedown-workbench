@@ -2,15 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { Award, Building2, Gamepad2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { RIGHT_TYPE_LABELS, type RightType } from '../../shared/types';
 import { api } from '../api';
+import { useI18n } from '../i18n';
+
+const RIGHT_TYPES = Object.keys(RIGHT_TYPE_LABELS) as RightType[];
 
 export function AssetsPage() {
+  const { locale, t, enumLabel } = useI18n();
   const [parties, setParties] = useState<any[]>([]);
   const [games, setGames] = useState<any[]>([]);
   const [seedingDemo, setSeedingDemo] = useState(false);
 
   const [partyForm, setPartyForm] = useState({
     name: '',
-    party_type: 'COMPANY',
+    party_type: 'OVERSEAS_COMPANY',
     unified_credit_code: '',
     contact_name: '',
     contact_phone: '',
@@ -30,7 +34,7 @@ export function AssetsPage() {
 
   const [rightForm, setRightForm] = useState({
     game_id: '',
-    right_type: 'SOFTWARE_COPYRIGHT',
+    right_type: 'OVERSEAS_FIRST_PUBLICATION',
     title: '',
     registration_no: '',
     owner_name: '',
@@ -56,7 +60,7 @@ export function AssetsPage() {
     await api.post('/api/parties', partyForm);
     setPartyForm({
       name: '',
-      party_type: 'COMPANY',
+      party_type: locale.startsWith('zh') ? 'COMPANY' : 'OVERSEAS_COMPANY',
       unified_credit_code: '',
       contact_name: '',
       contact_phone: '',
@@ -89,7 +93,7 @@ export function AssetsPage() {
     await loadAll();
   };
 
-  // 一键创建演示档案（便于首次体验完整流程，不混入真实个人身份证件）
+  // Fictional China demo records
   const createDemoRecords = async () => {
     setSeedingDemo(true);
     try {
@@ -142,14 +146,15 @@ export function AssetsPage() {
     }
   };
 
-  // 一键创建海外独立游戏示例档案（无国内软著/无版号，依据《伯尔尼公约》维权）
+  // Fictional overseas indie demo records (no CN software copyright / ISBN)
   const createOverseasDemoRecords = async () => {
     setSeedingDemo(true);
     try {
+      const isZh = locale === 'zh-CN' || locale === 'zh-TW';
       const party = await api.post('/api/parties', {
-        name: 'Aurora Pixel Studio LLC（海外独立游戏工作室示例）',
+        name: isZh ? 'Aurora Pixel Studio LLC（海外独立游戏工作室示例）' : 'Aurora Pixel Studio LLC (Fictional Indie Demo)',
         party_type: 'OVERSEAS_COMPANY',
-        unified_credit_code: 'DE-REG-8841209（海外公司注册号）',
+        unified_credit_code: isZh ? 'DE-REG-8841209（海外公司注册号）' : 'DE-REG-8841209 (Delaware LLC Reg)',
         contact_name: 'Alex Chen',
         contact_phone: '+1-415-555-0199',
         contact_email: 'legal@aurorapixel.example.com',
@@ -158,19 +163,27 @@ export function AssetsPage() {
         principal_name: '',
       });
       const game = await api.post('/api/games', {
-        name: 'Neon Hollow（霓虹空洞）',
+        name: isZh ? 'Neon Hollow（霓虹空洞）' : 'Neon Hollow',
         owner_party_id: party.id,
         official_website: 'https://store.steampowered.com/app/9999990',
         authorized_channels: ['Aurora Pixel Studio LLC'],
-        notes: '海外首发独立游戏（无中国国内软著/版号），依据《伯尔尼公约》与首发后台截图维权',
+        notes: isZh
+          ? '海外首发独立游戏（无中国国内软著/版号），依据《伯尔尼公约》与首发后台截图维权'
+          : 'Overseas-first indie title without China software copyright or ISBN; relies on Berne Convention automatic protection & Steamworks release proof.',
       });
       await api.post('/api/rights', {
         game_id: game.id,
         right_type: 'OVERSEAS_FIRST_PUBLICATION',
-        title: 'Steam 全球首发记录 & 开发者后台权属证明（《Neon Hollow》）',
-        registration_no: 'Steam AppID 9999990｜首发日期 2024-08-15',
+        title: isZh
+          ? 'Steam 全球首发记录 & 开发者后台权属证明（《Neon Hollow》）'
+          : 'Steam Global First Release & Steamworks Ownership Proof (Neon Hollow)',
+        registration_no: isZh
+          ? 'Steam AppID 9999990｜首发日期 2024-08-15'
+          : 'Steam AppID 9999990 | First Released 2024-08-15',
         owner_name: 'Aurora Pixel Studio LLC',
-        scope_note: '依据《伯尔尼公约》自动保护原则，无需中国国内软著/版号；随附 Steamworks 后台截图与 Git 源码首次提交时间线',
+        scope_note: isZh
+          ? '依据《伯尔尼公约》自动保护原则，无需中国国内软著/版号；随附 Steamworks 后台截图与 Git 源码首次提交时间线'
+          : 'Protected under Berne Convention automatic copyright principles without China 软著/ISBN; backed by Steamworks dashboard proof and Git commit history.',
       });
       await loadAll();
     } finally {
@@ -182,91 +195,93 @@ export function AssetsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">权利主体、游戏档案与权属证书</h1>
+          <h1 className="text-xl font-bold text-slate-900">{t('assets.title')}</h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            支持国内游戏（软著/美术/商标/版号）与<strong>海外首发无国内软著/版号游戏（伯尔尼公约自动保护）</strong>，并配置自家授权渠道白名单防误伤
+            {t('assets.subtitlePrefix')}
+            <strong>{t('assets.subtitleStrong')}</strong>
+            {t('assets.subtitleSuffix')}
           </p>
         </div>
         {parties.length === 0 && games.length === 0 && (
           <div className="flex flex-wrap gap-2">
-            <button onClick={createDemoRecords} disabled={seedingDemo} className="btn-secondary text-xs">
-              <Sparkles className="w-4 h-4 text-indigo-600" />
-              {seedingDemo ? '生成中...' : '一键填充国内游戏示例'}
-            </button>
             <button onClick={createOverseasDemoRecords} disabled={seedingDemo} className="btn-secondary text-xs">
               <Sparkles className="w-4 h-4 text-emerald-600" />
-              {seedingDemo ? '生成中...' : '一键填充海外游戏示例（无软著版号）'}
+              {seedingDemo ? t('assets.btn.seeding') : t('assets.btn.seedOverseas')}
+            </button>
+            <button onClick={createDemoRecords} disabled={seedingDemo} className="btn-secondary text-xs">
+              <Sparkles className="w-4 h-4 text-indigo-600" />
+              {seedingDemo ? t('assets.btn.seeding') : t('assets.btn.seedCn')}
             </button>
           </div>
         )}
       </div>
 
-      {/* 主体管理 */}
+      {/* Party management */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <form onSubmit={handleAddParty} className="card p-5 space-y-3">
           <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
             <Building2 className="w-4 h-4 text-indigo-600" />
-            新增权利人 / 投诉主体
+            {t('assets.party.formTitle')}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label">主体类型</label>
+              <label className="label">{t('assets.party.type')}</label>
               <select className="input" value={partyForm.party_type} onChange={(e) => setPartyForm({ ...partyForm, party_type: e.target.value })}>
-                <option value="COMPANY">中国境内企业</option>
-                <option value="INDIVIDUAL">中国境内个人</option>
-                <option value="OVERSEAS_COMPANY">海外公司/工作室</option>
-                <option value="OVERSEAS_INDIVIDUAL">海外个人开发者</option>
+                <option value="OVERSEAS_COMPANY">{enumLabel('partyType', 'OVERSEAS_COMPANY')}</option>
+                <option value="OVERSEAS_INDIVIDUAL">{enumLabel('partyType', 'OVERSEAS_INDIVIDUAL')}</option>
+                <option value="COMPANY">{enumLabel('partyType', 'COMPANY')}</option>
+                <option value="INDIVIDUAL">{enumLabel('partyType', 'INDIVIDUAL')}</option>
               </select>
             </div>
             <div>
-              <label className="label">法定名称 / 姓名 *</label>
+              <label className="label">{t('assets.party.name')}</label>
               <input required className="input" value={partyForm.name} onChange={(e) => setPartyForm({ ...partyForm, name: e.target.value })} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label">信用代码/海外注册号/护照号 *</label>
+              <label className="label">{t('assets.party.idNo')}</label>
               <input required className="input" value={partyForm.unified_credit_code} onChange={(e) => setPartyForm({ ...partyForm, unified_credit_code: e.target.value })} />
             </div>
             <div>
-              <label className="label">经办联系人 *</label>
+              <label className="label">{t('assets.party.contactName')}</label>
               <input required className="input" value={partyForm.contact_name} onChange={(e) => setPartyForm({ ...partyForm, contact_name: e.target.value })} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label">联系电话</label>
+              <label className="label">{t('assets.party.phone')}</label>
               <input className="input" value={partyForm.contact_phone} onChange={(e) => setPartyForm({ ...partyForm, contact_phone: e.target.value })} />
             </div>
             <div>
-              <label className="label">联系邮箱</label>
+              <label className="label">{t('assets.party.email')}</label>
               <input className="input" value={partyForm.contact_email} onChange={(e) => setPartyForm({ ...partyForm, contact_email: e.target.value })} />
             </div>
           </div>
           <div>
-            <label className="label">送达地址</label>
+            <label className="label">{t('assets.party.address')}</label>
             <input className="input" value={partyForm.address} onChange={(e) => setPartyForm({ ...partyForm, address: e.target.value })} />
           </div>
           <label className="flex items-center gap-2 text-xs text-slate-700">
             <input type="checkbox" checked={partyForm.is_agent} onChange={(e) => setPartyForm({ ...partyForm, is_agent: e.target.checked })} />
-            作为代理人代权利人发起投诉
+            {t('assets.party.isAgent')}
           </label>
           {partyForm.is_agent && (
             <div>
-              <label className="label">原始委托权利人名称 *</label>
+              <label className="label">{t('assets.party.principal')}</label>
               <input required className="input" value={partyForm.principal_name} onChange={(e) => setPartyForm({ ...partyForm, principal_name: e.target.value })} />
             </div>
           )}
           <button type="submit" className="btn-primary w-full">
             <Plus className="w-4 h-4" />
-            保存主体
+            {t('assets.party.save')}
           </button>
         </form>
 
         <div className="card lg:col-span-2 p-5">
-          <h2 className="font-semibold text-sm text-slate-900 mb-3">已登记维权主体（{parties.length}）</h2>
+          <h2 className="font-semibold text-sm text-slate-900 mb-3">{t('assets.party.listTitle', { count: parties.length })}</h2>
           {parties.length === 0 ? (
-            <div className="text-sm text-slate-400 py-8 text-center">暂无主体档案</div>
+            <div className="text-sm text-slate-400 py-8 text-center">{t('assets.party.empty')}</div>
           ) : (
             <div className="space-y-2.5">
               {parties.map((p) => (
@@ -276,14 +291,18 @@ export function AssetsPage() {
                       {p.name}
                       {p.is_agent && (
                         <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">
-                          代理：{p.principal_name}
+                          {t('assets.party.agentBadge', { name: p.principal_name })}
                         </span>
                       )}
                     </div>
                     <div className="text-slate-500 mt-1">
-                      证件号：{p.unified_credit_code} · 联系人：{p.contact_name}（{p.contact_phone} / {p.contact_email}）
+                      {t('assets.party.idLabel')}: {p.unified_credit_code} · {t('assets.party.contactLabel')}: {p.contact_name} ({p.contact_phone} / {p.contact_email})
                     </div>
-                    {p.address && <div className="text-slate-400 mt-0.5">地址：{p.address}</div>}
+                    {p.address && (
+                      <div className="text-slate-400 mt-0.5">
+                        {t('assets.party.addressLabel')}: {p.address}
+                      </div>
+                    )}
                   </div>
                   <button
                     onClick={async () => {
@@ -301,22 +320,22 @@ export function AssetsPage() {
         </div>
       </div>
 
-      {/* 游戏与权属证书 */}
+      {/* Games & ownership certificates */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <form onSubmit={handleAddGame} className="card p-5 space-y-3">
           <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
             <Gamepad2 className="w-4 h-4 text-indigo-600" />
-            新增正版游戏档案（含授权渠道防误伤白名单）
+            {t('assets.game.formTitle')}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label">正版游戏名称 *</label>
+              <label className="label">{t('assets.game.name')}</label>
               <input required className="input" value={gameForm.name} onChange={(e) => setGameForm({ ...gameForm, name: e.target.value })} />
             </div>
             <div>
-              <label className="label">所属权利主体</label>
+              <label className="label">{t('assets.game.owner')}</label>
               <select className="input" value={gameForm.owner_party_id} onChange={(e) => setGameForm({ ...gameForm, owner_party_id: e.target.value })}>
-                <option value="">（可选）选择权利主体</option>
+                <option value="">{t('assets.game.ownerPlaceholder')}</option>
                 {parties.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -326,30 +345,30 @@ export function AssetsPage() {
             </div>
           </div>
           <div>
-            <label className="label">自家已授权渠道/发行商白名单（逗号分隔，命中时自动阻断误伤！）</label>
+            <label className="label">{t('assets.game.whitelist')}</label>
             <input
               className="input"
-              placeholder="例如：星辰官方, 某合作联运公司"
+              placeholder={t('assets.game.whitelistPlaceholder')}
               value={gameForm.authorized_channels}
               onChange={(e) => setGameForm({ ...gameForm, authorized_channels: e.target.value })}
             />
           </div>
           <button type="submit" className="btn-primary w-full">
             <Plus className="w-4 h-4" />
-            保存游戏档案
+            {t('assets.game.save')}
           </button>
         </form>
 
         <form onSubmit={handleAddRight} className="card p-5 space-y-3">
           <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
             <Award className="w-4 h-4 text-emerald-600" />
-            登记具体权属证书（软著/美术/商标/版号分项登记）
+            {t('assets.right.formTitle')}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label">关联游戏 *</label>
+              <label className="label">{t('assets.right.game')}</label>
               <select required className="input" value={rightForm.game_id} onChange={(e) => setRightForm({ ...rightForm, game_id: e.target.value })}>
-                <option value="">请选择游戏</option>
+                <option value="">{t('assets.right.gamePlaceholder')}</option>
                 {games.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.name}
@@ -358,11 +377,11 @@ export function AssetsPage() {
               </select>
             </div>
             <div>
-              <label className="label">权利类型 *</label>
+              <label className="label">{t('assets.right.type')}</label>
               <select className="input" value={rightForm.right_type} onChange={(e) => setRightForm({ ...rightForm, right_type: e.target.value })}>
-                {Object.entries(RIGHT_TYPE_LABELS).map(([k, v]) => (
+                {RIGHT_TYPES.map((k) => (
                   <option key={k} value={k}>
-                    {v}
+                    {enumLabel('right', k)}
                   </option>
                 ))}
               </select>
@@ -370,34 +389,34 @@ export function AssetsPage() {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label">作品/证书名称 *</label>
-              <input required className="input" placeholder="如：XX游戏客户端软件V1.0" value={rightForm.title} onChange={(e) => setRightForm({ ...rightForm, title: e.target.value })} />
+              <label className="label">{t('assets.right.title')}</label>
+              <input required className="input" placeholder={t('assets.right.titlePlaceholder')} value={rightForm.title} onChange={(e) => setRightForm({ ...rightForm, title: e.target.value })} />
             </div>
             <div>
-              <label className="label">登记号/注册号/版号</label>
-              <input className="input" placeholder="如：软著登字第XXXX号" value={rightForm.registration_no} onChange={(e) => setRightForm({ ...rightForm, registration_no: e.target.value })} />
+              <label className="label">{t('assets.right.regNo')}</label>
+              <input className="input" placeholder={t('assets.right.regNoPlaceholder')} value={rightForm.registration_no} onChange={(e) => setRightForm({ ...rightForm, registration_no: e.target.value })} />
             </div>
           </div>
           <div>
-            <label className="label">证明范围说明（明确该证能证明哪项权利）</label>
-            <input className="input" placeholder="例如：仅证明软件代码与安装包权属，美术另附作品登记证" value={rightForm.scope_note} onChange={(e) => setRightForm({ ...rightForm, scope_note: e.target.value })} />
+            <label className="label">{t('assets.right.scope')}</label>
+            <input className="input" placeholder={t('assets.right.scopePlaceholder')} value={rightForm.scope_note} onChange={(e) => setRightForm({ ...rightForm, scope_note: e.target.value })} />
           </div>
           <button type="submit" className="btn-primary w-full">
             <Plus className="w-4 h-4" />
-            添加权属证书
+            {t('assets.right.save')}
           </button>
         </form>
       </div>
 
-      {/* 游戏及关联证书列表 */}
+      {/* Games & rights list */}
       <div className="space-y-4">
         {games.map((g) => (
           <div key={g.id} className="card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div>
-                <h3 className="font-bold text-base text-slate-900">《{g.name}》</h3>
+                <h3 className="font-bold text-base text-slate-900">{g.name}</h3>
                 <div className="text-xs text-slate-500 mt-0.5">
-                  已授权防误伤白名单：{g.authorized_channels?.length ? g.authorized_channels.join('、') : '未配置'}
+                  {t('assets.game.whitelistLabel')}: {g.authorized_channels?.length ? g.authorized_channels.join(', ') : t('common.none')}
                 </div>
               </div>
               <button
@@ -407,16 +426,16 @@ export function AssetsPage() {
                 }}
                 className="text-xs text-slate-400 hover:text-rose-600 cursor-pointer"
               >
-                删除游戏
+                {t('assets.game.delete')}
               </button>
             </div>
             <div className="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {g.rights?.length === 0 && <div className="text-xs text-slate-400">尚未登记权属证书</div>}
+              {g.rights?.length === 0 && <div className="text-xs text-slate-400">{t('assets.game.noRights')}</div>}
               {g.rights?.map((r: any) => (
                 <div key={r.id} className="rounded-lg bg-slate-50 border border-slate-200/80 p-3 text-xs">
-                  <div className="font-medium text-indigo-700">{RIGHT_TYPE_LABELS[r.right_type as RightType] || r.right_type}</div>
+                  <div className="font-medium text-indigo-700">{enumLabel('right', r.right_type)}</div>
                   <div className="font-semibold text-slate-900 mt-1">{r.title}</div>
-                  <div className="text-slate-600 mt-0.5 font-mono">{r.registration_no || '无证号'}</div>
+                  <div className="text-slate-600 mt-0.5 font-mono">{r.registration_no || t('assets.game.noRegNo')}</div>
                   {r.scope_note && <div className="text-slate-500 mt-1">{r.scope_note}</div>}
                 </div>
               ))}

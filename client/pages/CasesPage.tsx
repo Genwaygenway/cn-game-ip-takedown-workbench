@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  CheckCircle2,
   FileUp,
   FolderKanban,
   Layers,
@@ -21,12 +20,19 @@ import {
 } from '../../shared/types';
 import { api } from '../api';
 import { ObservationBadge, PlatformStatusBadge, StrategyBadge, SubmissionStatusBadge } from '../components/Badges';
+import { useI18n } from '../i18n';
+
+const FACT_TYPES = Object.keys(FACT_TYPE_LABELS) as InfringementFactType[];
+const OBSERVATION_TYPES = Object.keys(TARGET_OBSERVATION_LABELS) as TargetObservationStatus[];
+const EVIDENCE_KINDS = Object.keys(EVIDENCE_KIND_LABELS) as EvidenceKind[];
+const SENSITIVITY_TYPES = Object.keys(SENSITIVITY_LABELS) as SensitivityLevel[];
 
 interface CasesPageProps {
   onOpenComplaint: (complaintId: string) => void;
 }
 
 export function CasesPage({ onOpenComplaint }: CasesPageProps) {
+  const { t, enumLabel } = useI18n();
   const [cases, setCases] = useState<any[]>([]);
   const [selectedCaseId, setSelectedCaseId] = useState<string>('');
   const [caseDetail, setCaseDetail] = useState<any>(null);
@@ -164,7 +170,7 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
     setMessage('');
     try {
       const res = await api.post(`/api/cases/${caseDetail.id}/split-complaints`);
-      setMessage(`已按平台业务线拆组生成/更新 ${res.count} 份独立隔离的投诉单！点击下方投诉单进入审核与发送。`);
+      setMessage(t('cases.splitSuccess', { count: res.count }));
       await loadCaseDetail(caseDetail.id);
       await loadBase();
     } catch (err: any) {
@@ -175,7 +181,7 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
   };
 
   const handleObserveTarget = async (targetId: string, status: TargetObservationStatus) => {
-    const res = await api.post(`/api/targets/${targetId}/observations`, { status, note: '工作台人工复核更新' });
+    const res = await api.post(`/api/targets/${targetId}/observations`, { status, note: 'Manual verification update' });
     if (res.warning) setMessage(res.warning);
     await loadCaseDetail(selectedCaseId);
   };
@@ -184,50 +190,48 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">案件工作区与多平台取证拆组</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            在一个案件内收集跨平台侵权目标与证据原件，一键按业务线拆组为彼此隔离的独立投诉单
-          </p>
+          <h1 className="text-xl font-bold text-slate-900">{t('cases.title')}</h1>
+          <p className="text-sm text-slate-500 mt-0.5">{t('cases.subtitle')}</p>
         </div>
         <button onClick={() => setShowNewCase(!showNewCase)} className="btn-primary">
           <Plus className="w-4 h-4" />
-          新建维权案件
+          {t('cases.btn.new')}
         </button>
       </div>
 
       {showNewCase && (
         <form onSubmit={handleCreateCase} className="card p-5 space-y-4 border-indigo-200 bg-indigo-50/20">
-          <div className="font-semibold text-sm text-slate-900">创建新维权案件</div>
+          <div className="font-semibold text-sm text-slate-900">{t('cases.form.title')}</div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label className="label">案件名称 *</label>
+              <label className="label">{t('cases.form.caseName')}</label>
               <input
                 required
                 className="input"
-                placeholder="如：《星穹纪元》12月全渠道盗版清理"
+                placeholder={t('cases.form.caseNamePlaceholder')}
                 value={newCase.title}
                 onChange={(e) => setNewCase({ ...newCase, title: e.target.value })}
               />
             </div>
             <div>
-              <label className="label">涉案正版游戏</label>
+              <label className="label">{t('cases.form.game')}</label>
               <select className="input" value={newCase.game_id} onChange={(e) => setNewCase({ ...newCase, game_id: e.target.value })}>
-                <option value="">选择正版游戏</option>
+                <option value="">{t('cases.form.gamePlaceholder')}</option>
                 {games.map((g) => (
                   <option key={g.id} value={g.id}>
-                    《{g.name}》
+                    {g.name}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="label">投诉主体</label>
+              <label className="label">{t('cases.form.party')}</label>
               <select
                 className="input"
                 value={newCase.complainant_party_id}
                 onChange={(e) => setNewCase({ ...newCase, complainant_party_id: e.target.value })}
               >
-                <option value="">选择权利人/代理主体</option>
+                <option value="">{t('cases.form.partyPlaceholder')}</option>
                 {parties.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -238,21 +242,21 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="label">侵权事实分类（与主张法律权利独立）</label>
+              <label className="label">{t('cases.form.factType')}</label>
               <select
                 className="input"
                 value={newCase.fact_type}
                 onChange={(e) => setNewCase({ ...newCase, fact_type: e.target.value as InfringementFactType })}
               >
-                {Object.entries(FACT_TYPE_LABELS).map(([k, v]) => (
+                {FACT_TYPES.map((k) => (
                   <option key={k} value={k}>
-                    {v}
+                    {enumLabel('fact', k)}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="label">请求平台采取的必要措施</label>
+              <label className="label">{t('cases.form.measures')}</label>
               <input
                 className="input"
                 value={newCase.requested_measures}
@@ -261,17 +265,17 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
             </div>
           </div>
           <div>
-            <label className="label">侵权事实摘要</label>
+            <label className="label">{t('cases.form.summary')}</label>
             <textarea
               className="input h-20"
-              placeholder="简述侵权包体/素材/广告/商标混淆的核心事实，将在通知函正文中自动填充"
+              placeholder={t('cases.form.summaryPlaceholder')}
               value={newCase.summary}
               onChange={(e) => setNewCase({ ...newCase, summary: e.target.value })}
             />
           </div>
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="label mb-0">选择本案适用的法律条款（按需勾选，切勿无差别堆砌法条）</label>
+              <label className="label mb-0">{t('cases.form.clauses')}</label>
               <button
                 type="button"
                 onClick={() =>
@@ -282,7 +286,7 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
                 }
                 className="text-xs text-emerald-700 hover:underline cursor-pointer"
               >
-                + 一键勾选海外首发《伯尔尼公约》条款
+                {t('cases.form.addBerne')}
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -314,10 +318,10 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
           </div>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setShowNewCase(false)} className="btn-secondary">
-              取消
+              {t('common.cancel')}
             </button>
             <button type="submit" className="btn-primary">
-              创建案件
+              {t('cases.form.create')}
             </button>
           </div>
         </form>
@@ -327,20 +331,20 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
         <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-900 flex items-center justify-between">
           <span>{message}</span>
           <button onClick={() => setMessage('')} className="text-indigo-500 hover:text-indigo-800 cursor-pointer">
-            关闭
+            {t('common.close')}
           </button>
         </div>
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-5 items-start">
-        {/* 左侧案件列表 */}
+        {/* Case list */}
         <div className="card overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 text-xs font-semibold text-slate-600 flex items-center gap-1.5">
             <FolderKanban className="w-4 h-4 text-indigo-600" />
-            案件列表（{cases.length}）
+            {t('cases.list.title', { count: cases.length })}
           </div>
           <div className="divide-y divide-slate-100">
-            {cases.length === 0 && <div className="p-6 text-center text-xs text-slate-400">暂无案件，点击右上角新建</div>}
+            {cases.length === 0 && <div className="p-6 text-center text-xs text-slate-400">{t('cases.list.empty')}</div>}
             {cases.map((c) => (
               <div
                 key={c.id}
@@ -352,32 +356,31 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
                 <div className="font-semibold text-sm text-slate-900">{c.title}</div>
                 <div className="text-xs text-slate-500 mt-0.5 font-mono">{c.case_no}</div>
                 <div className="text-[11px] text-slate-500 mt-1.5 flex items-center gap-2">
-                  <span>目标 {c.target_count}</span>
-                  <span>· 证据 {c.evidence_count}</span>
-                  <span>· 投诉单 {c.complaint_count}</span>
+                  <span>{t('cases.list.targets')} {c.target_count}</span>
+                  <span>· {t('cases.list.evidence')} {c.evidence_count}</span>
+                  <span>· {t('cases.list.complaints')} {c.complaint_count}</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* 右侧案件详情 */}
+        {/* Case detail */}
         <div className="xl:col-span-3 space-y-5">
           {!caseDetail ? (
-            <div className="card p-12 text-center text-sm text-slate-400">请选择或新建一个维权案件</div>
+            <div className="card p-12 text-center text-sm text-slate-400">{t('cases.emptySelect')}</div>
           ) : (
             <>
-              {/* 顶部摘要 + 一键拆组按钮 */}
               <div className="card p-5 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">{caseDetail.case_no}</span>
                     <span className="text-xs px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">
-                      {FACT_TYPE_LABELS[caseDetail.fact_type as InfringementFactType]}
+                      {enumLabel('fact', caseDetail.fact_type)}
                     </span>
                   </div>
                   <h2 className="text-lg font-bold text-slate-900 mt-1">{caseDetail.title}</h2>
-                  <p className="text-xs text-slate-500 mt-1">{caseDetail.summary || '（无摘要）'}</p>
+                  <p className="text-xs text-slate-500 mt-1">{caseDetail.summary || t('cases.noSummary')}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
@@ -387,7 +390,7 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
                     }`}
                   >
                     <ShieldCheck className="w-4 h-4" />
-                    {caseDetail.whitelist_checked ? '已核对自家授权白名单' : '勾选：确认未误伤自家授权渠道'}
+                    {caseDetail.whitelist_checked ? t('cases.whitelist.checked') : t('cases.whitelist.unchecked')}
                   </button>
                   <button
                     onClick={handleSplitComplaints}
@@ -395,19 +398,17 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
                     className="btn-primary"
                   >
                     <Layers className="w-4 h-4" />
-                    {splitting ? '正在按业务线拆组...' : '一键按平台业务线拆组生成隔离投诉'}
+                    {splitting ? t('cases.btn.splitting') : t('cases.btn.split')}
                   </button>
                 </div>
               </div>
 
-              {/* 1. 侵权目标清单 + 添加表单 */}
+              {/* 1. Targets */}
               <div className="card p-5 space-y-4">
-                <h3 className="font-semibold text-sm text-slate-900">
-                  1. 涉嫌侵权目标清单（保留 raw_url 与平台标识符，支持跨业务线一次收集）
-                </h3>
+                <h3 className="font-semibold text-sm text-slate-900">{t('cases.sec1.title')}</h3>
                 <form onSubmit={handleAddTarget} className="grid grid-cols-1 md:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
                   <div>
-                    <label className="label">所属平台业务线 *</label>
+                    <label className="label">{t('cases.target.route')}</label>
                     <select
                       className="input"
                       value={targetForm.route_id}
@@ -421,92 +422,96 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
                     </select>
                   </div>
                   <div>
-                    <label className="label">侵权游戏/内容名称 *</label>
+                    <label className="label">{t('cases.target.name')}</label>
                     <input
                       required
                       className="input"
-                      placeholder="例如：山寨星穹纪元破解版"
+                      placeholder={t('cases.target.namePlaceholder')}
                       value={targetForm.target_name}
                       onChange={(e) => setTargetForm({ ...targetForm, target_name: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className="label">包名 / AppID / 广告ID *</label>
+                    <label className="label">{t('cases.target.id')}</label>
                     <input
                       className="input font-mono"
-                      placeholder="com.fake.game / wx12345 / tt98765"
+                      placeholder={t('cases.target.idPlaceholder')}
                       value={targetForm.platform_identifier}
                       onChange={(e) => setTargetForm({ ...targetForm, platform_identifier: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className="label">准确详情页 / 下载链接（raw_url）</label>
+                    <label className="label">{t('cases.target.url')}</label>
                     <input
                       className="input"
-                      placeholder="https://app.mi.com/details?id=..."
+                      placeholder={t('cases.target.urlPlaceholder')}
                       value={targetForm.raw_url}
                       onChange={(e) => setTargetForm({ ...targetForm, raw_url: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className="label">页面显示发布者（自动校验防误伤白名单）</label>
+                    <label className="label">{t('cases.target.publisher')}</label>
                     <input
                       className="input"
-                      placeholder="页面显示的开发者/主体名"
+                      placeholder={t('cases.target.publisherPlaceholder')}
                       value={targetForm.publisher_displayed}
                       onChange={(e) => setTargetForm({ ...targetForm, publisher_displayed: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className="label">逐项侵权比对说明</label>
+                    <label className="label">{t('cases.target.note')}</label>
                     <div className="flex gap-2">
                       <input
                         className="input"
-                        placeholder="如：盗用角色立绘与游戏图标"
+                        placeholder={t('cases.target.notePlaceholder')}
                         value={targetForm.comparison_note}
                         onChange={(e) => setTargetForm({ ...targetForm, comparison_note: e.target.value })}
                       />
                       <button type="submit" className="btn-primary shrink-0">
-                        添加目标
+                        {t('cases.target.add')}
                       </button>
                     </div>
                   </div>
                 </form>
 
                 {caseDetail.targets?.length === 0 ? (
-                  <div className="text-xs text-slate-400 text-center py-4">请添加至少 1 个侵权目标（可来自小米、华为、抖音、TapTap 等不同业务线）</div>
+                  <div className="text-xs text-slate-400 text-center py-4">{t('cases.target.empty')}</div>
                 ) : (
                   <div className="divide-y divide-slate-100">
-                    {caseDetail.targets.map((t: any) => (
-                      <div key={t.id} className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    {caseDetail.targets.map((tg: any) => (
+                      <div key={tg.id} className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-slate-900">{t.target_name}</span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-slate-900">{tg.target_name}</span>
                             <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">
-                              {t.platform_group_name} · {t.service_name}
+                              {tg.platform_group_name} · {tg.service_name}
                             </span>
-                            <ObservationBadge status={t.observation_status} />
+                            <ObservationBadge status={tg.observation_status} />
                           </div>
                           <div className="text-slate-500 mt-1 font-mono">
-                            标识：{t.platform_identifier || '-'} ｜ 链接：{t.raw_url || '-'} ｜ 发布者：{t.publisher_displayed || '-'}
+                            {t('cases.target.idLabel')}: {tg.platform_identifier || '-'} | {t('cases.target.urlLabel')}: {tg.raw_url || '-'} | {t('cases.target.pubLabel')}: {tg.publisher_displayed || '-'}
                           </div>
-                          {t.comparison_note && <div className="text-slate-600 mt-0.5">比对：{t.comparison_note}</div>}
+                          {tg.comparison_note && (
+                            <div className="text-slate-600 mt-0.5">
+                              {t('cases.target.noteLabel')}: {tg.comparison_note}
+                            </div>
+                          )}
                         </div>
                         <div className="flex items-center gap-2">
                           <select
-                            className="input py-1 text-xs w-44"
-                            value={t.observation_status}
-                            onChange={(e) => handleObserveTarget(t.id, e.target.value as TargetObservationStatus)}
+                            className="input py-1 text-xs w-48"
+                            value={tg.observation_status}
+                            onChange={(e) => handleObserveTarget(tg.id, e.target.value as TargetObservationStatus)}
                           >
-                            {Object.entries(TARGET_OBSERVATION_LABELS).map(([k, v]) => (
+                            {OBSERVATION_TYPES.map((k) => (
                               <option key={k} value={k}>
-                                {v}
+                                {enumLabel('observation', k)}
                               </option>
                             ))}
                           </select>
                           <button
                             onClick={async () => {
-                              await api.delete(`/api/targets/${t.id}`);
+                              await api.delete(`/api/targets/${tg.id}`);
                               await loadCaseDetail(selectedCaseId);
                             }}
                             className="text-slate-400 hover:text-rose-600 cursor-pointer"
@@ -520,63 +525,61 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
                 )}
               </div>
 
-              {/* 2. 原始证据库 */}
+              {/* 2. Evidence vault */}
               <div className="card p-5 space-y-4">
-                <h3 className="font-semibold text-sm text-slate-900">
-                  2. 案件原始证据库（内容寻址 SHA-256 不可覆盖，标记「仅内部留存」的文件自动拦截禁止外发）
-                </h3>
+                <h3 className="font-semibold text-sm text-slate-900">{t('cases.sec2.title')}</h3>
                 <form onSubmit={handleUploadEvidence} className="grid grid-cols-1 md:grid-cols-4 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
                   <div>
-                    <label className="label">材料类型</label>
+                    <label className="label">{t('cases.evd.kind')}</label>
                     <select className="input" value={evdKind} onChange={(e) => setEvdKind(e.target.value as EvidenceKind)}>
-                      {Object.entries(EVIDENCE_KIND_LABELS).map(([k, v]) => (
+                      {EVIDENCE_KINDS.map((k) => (
                         <option key={k} value={k}>
-                          {v}
+                          {enumLabel('evidence', k)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="label">材料名称</label>
-                    <input className="input" placeholder="如：营业执照盖章扫描件" value={evdTitle} onChange={(e) => setEvdTitle(e.target.value)} />
+                    <label className="label">{t('cases.evd.title')}</label>
+                    <input className="input" placeholder={t('cases.evd.titlePlaceholder')} value={evdTitle} onChange={(e) => setEvdTitle(e.target.value)} />
                   </div>
                   <div>
-                    <label className="label">敏感等级与外发权限</label>
+                    <label className="label">{t('cases.evd.sensitivity')}</label>
                     <select className="input" value={evdSensitivity} onChange={(e) => setEvdSensitivity(e.target.value as SensitivityLevel)}>
-                      {Object.entries(SENSITIVITY_LABELS).map(([k, v]) => (
+                      {SENSITIVITY_TYPES.map((k) => (
                         <option key={k} value={k}>
-                          {v}
+                          {enumLabel('sensitivity', k)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="label">选择文件 *</label>
+                    <label className="label">{t('cases.evd.file')}</label>
                     <div className="flex gap-2">
                       <input type="file" required onChange={(e) => setEvdFile(e.target.files?.[0] || null)} className="text-xs w-full pt-1.5" />
                       <button type="submit" className="btn-primary shrink-0">
                         <FileUp className="w-4 h-4" />
-                        入库
+                        {t('cases.evd.upload')}
                       </button>
                     </div>
                   </div>
                 </form>
 
                 <div className="divide-y divide-slate-100">
-                  {caseDetail.evidence?.length === 0 && <div className="text-xs text-slate-400 text-center py-3">尚未上传证据文件</div>}
+                  {caseDetail.evidence?.length === 0 && <div className="text-xs text-slate-400 text-center py-3">{t('cases.evd.empty')}</div>}
                   {caseDetail.evidence?.map((e: any) => (
                     <div key={e.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                       <div>
                         <span className="font-medium text-slate-900">{e.title}</span>
                         <span className="ml-2 text-slate-500">({e.original_filename}, {(e.size_bytes / 1024).toFixed(1)} KB)</span>
                         <span className={`ml-2 px-1.5 py-0.5 rounded ${e.sensitivity === 'INTERNAL_ONLY' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>
-                          {SENSITIVITY_LABELS[e.sensitivity as SensitivityLevel]}
+                          {enumLabel('sensitivity', e.sensitivity)}
                         </span>
                         <div className="font-mono text-[11px] text-slate-400 mt-0.5">SHA-256: {e.sha256}</div>
                       </div>
                       <div className="flex items-center gap-2">
                         <a href={`/api/evidence/${e.id}/download`} className="text-indigo-600 hover:underline">
-                          下载原件
+                          {t('cases.evd.download')}
                         </a>
                         <button
                           onClick={async () => {
@@ -593,15 +596,13 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
                 </div>
               </div>
 
-              {/* 3. 已拆组生成的独立平台投诉单 */}
+              {/* 3. Isolated per-route complaints */}
               <div className="card p-5 space-y-3">
                 <h3 className="font-semibold text-sm text-slate-900">
-                  3. 本案已拆组的平台业务线投诉单（{caseDetail.complaints?.length ?? 0}）
+                  {t('cases.sec3.title', { count: caseDetail.complaints?.length ?? 0 })}
                 </h3>
                 {caseDetail.complaints?.length === 0 ? (
-                  <div className="text-xs text-slate-400 py-4 text-center">
-                    点击右上角「一键按平台业务线拆组生成隔离投诉」，系统将为每个涉及的平台业务线生成独立通知函与材料包
-                  </div>
+                  <div className="text-xs text-slate-400 py-4 text-center">{t('cases.sec3.empty')}</div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {caseDetail.complaints.map((cp: any) => (
@@ -614,14 +615,16 @@ export function CasesPage({ onOpenComplaint }: CasesPageProps) {
                           <span className="font-semibold text-sm text-slate-900">{cp.platform_group_name}</span>
                           <span className="font-mono text-xs text-slate-400">{cp.complaint_no}</span>
                         </div>
-                        <div className="text-xs text-slate-600 mt-0.5">{cp.service_name}（含 {cp.target_count} 个本平台目标）</div>
+                        <div className="text-xs text-slate-600 mt-0.5">
+                          {cp.service_name} ({t('cases.sec3.targetCount', { count: cp.target_count })})
+                        </div>
                         <div className="mt-2.5 flex flex-wrap gap-1.5">
                           <StrategyBadge strategy={cp.strategy} />
                           <SubmissionStatusBadge status={cp.submission_status} />
                           <PlatformStatusBadge status={cp.platform_status} />
                         </div>
                         <div className="mt-3 text-xs text-indigo-600 font-medium inline-flex items-center gap-1">
-                          进入审核、导出 PDF/ZIP 或发送下架信
+                          {t('cases.sec3.openCard')}
                           <ArrowRight className="w-3.5 h-3.5" />
                         </div>
                       </div>

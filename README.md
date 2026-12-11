@@ -1,6 +1,8 @@
 # 中国游戏维权与侵权下架工作台（CN Game IP Takedown Workbench）
 
-中文 | [English](./README_EN.md)
+中文 | [**English (Global Developers)**](./README_EN.md)
+
+> **For International Game Developers**: Full documentation in [README_EN.md](./README_EN.md) — built-in **10-language Web UI** (English, 日本語, 한국어, Español, Deutsch, Français, Português, Русский, 简体/繁體中文) with a one-click fictional overseas demo, exporting compliant Simplified Chinese takedown kits for China platforms.
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D22.13%20%7C%2024%20LTS-339933.svg)](https://nodejs.org/)
@@ -56,7 +58,8 @@
 - **内置版本化中国法条库**：按权利与事实按需选用《民法典》第 1195/1196 条、《信息网络传播权保护条例》第 14–17 条、《商标法》第 57 条及 **2025 年 10 月 15 日施行的《反不正当竞争法》第 7 条**。
 - **安全发信保护**：离线 Dry-run、强制替换所有 To/CC/BCC 的白名单测试发信、本机 AES-256-GCM 加密 SMTP 凭证、发信前最终摘要核对弹窗、SMTP 中断自动标记 `UNCERTAIN` 锁定防重复发函。
 
-### 4. 海外首发无国内软著/版号游戏专项支持
+### 4. 海外首发无国内软著/版号游戏专项支持 & 10 语种界面
+- **内置 10 种全球主流语言 UI**：左侧栏一键切换（支持 `?lang=en` / 浏览器语言自动识别）**English、简体中文、繁體中文、日本語、한국어、Español、Deutsch、Français、Português (BR)、Русский**，方便海外独立开发者与多语种法务团队协作；生成的正式中国平台通知函 PDF / `.eml` 仍保持符合境内审核要求的规范简体中文。
 - 未在中国办理软著或取得国内版号，**不当然意味着丧失著作权保护**。依据适用中国法律与国际条约（包括《伯尔尼公约》及《著作权法》第 2 条、第 12 条），本工具为符合条件的海外权利人提供专项材料整理流程：
   - 支持海外公司/个人主体建档、`OVERSEAS_FIRST_PUBLICATION`（海外首发/自动著作权）及海外版权/商标登记证；
   - 支持归档 Steamworks / App Store Connect / Google Play 后台首发截图、创作底稿与源码 Git 时间线；
