@@ -597,7 +597,7 @@ export async function handleMcpRequest(
       result: {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'cn-game-ip-takedown-workbench', version: '1.0.0' },
+        serverInfo: { name: 'cn-game-ip-takedown-workbench', version: '0.1.0' },
       },
     };
   }

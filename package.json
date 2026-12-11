@@ -1,6 +1,6 @@
 {
   "name": "cn-game-ip-takedown-workbench",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "中国境内游戏平台侵权举报与下架维权工作台（本地优先、业务线级渠道目录、合规风控与多通道提交）",
   "license": "Apache-2.0",
   "keywords": [

@@ -8,7 +8,7 @@ description: >-
 
 # 中国游戏维权与侵权下架 AI 自动化技能（game-ip-takedown）
 
-本 Skill 配合项目内置的 MCP Server（`npm run mcp`）使用，将中国境内游戏侵权下架流程中 **85% 的重复建档、拆组、撰写通知函与打包工作交由 AI 自动完成**，并把 **最后 15% 的法律责任确认、盖章或在线工单登录** 清晰留给用户本人拍板。
+本 Skill 配合项目内置的 MCP Server（`npm run mcp`）使用，将中国境内游戏侵权下架流程中重复的**排查、建档、建案、按业务线拆组、撰写通知函与打包导出**交由 AI 辅助完成，并把**最终法律审阅、盖章确认或在线工单登录**严格留给权利人本人拍板。
 
 ## 1. 接入 MCP 配置示例（Claude Code / Codex / Antigravity / Cursor）
 
