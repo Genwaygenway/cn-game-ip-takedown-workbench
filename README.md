@@ -2,6 +2,8 @@
 
 **English** | [**简体中文**](./README_ZH.md)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d)
+
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D22.13%20%7C%2024%20LTS-339933.svg)](https://nodejs.org/)
 [![Local First](https://img.shields.io/badge/Architecture-Local--First%20SQLite-4f46e5.svg)](#quick-start)
