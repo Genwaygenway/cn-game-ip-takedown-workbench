@@ -13,6 +13,21 @@ A local-first workbench for game developers, indie studios, publishers, and lega
 
 ---
 
+## Screenshots (Fictional Demo Data)
+
+> All screenshots below use the built-in fictional overseas indie game demo (`Aurora Pixel Studio LLC` / `Neon Hollow`) with zero real credentials or private case files.
+
+### 1. Overseas Rights Holder & Berne Convention Ownership Setup (No Domestic 软著/ISBN Required)
+![Overseas rights holder and ownership setup](./docs/screenshots/01-overseas-assets.png)
+
+### 2. Multi-Platform Evidence Vault & Per-Service Isolated Complaint Splitting
+![Multi-platform isolated complaint splitting](./docs/screenshots/02-split-complaints.png)
+
+### 3. 11-Point `SubmissionPolicy` Guardrails, Snapshot Hash Lock & Offline Dry-Run / Export
+![SubmissionPolicy checks and offline export](./docs/screenshots/03-review-and-export.png)
+
+---
+
 ## Who Is This For (and What It Does Not Do)
 
 **Useful when:**
