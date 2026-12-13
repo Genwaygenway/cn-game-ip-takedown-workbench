@@ -1753,10 +1753,12 @@
       "category": "EMULATOR",
       "procedure_type": "RIGHTS_INFRINGEMENT",
       "strategy": "PORTAL_ONLY",
-      "verification_status": "PENDING_VERIFICATION",
+      "verification_status": "VERIFIED_OFFICIAL",
       "operation_status": "ACTIVE",
       "primary_email": "",
-      "alternative_emails": [],
+      "alternative_emails": [
+        "jubao@corp.netease.com"
+      ],
       "cc_emails": [],
       "conditional_email": "",
       "conditional_email_rule": "",
@@ -1764,10 +1766,10 @@
       "portal_login_required": false,
       "postal_address": "",
       "official_source_url": "https://mumu.163.com/",
-      "verified_at": "2026-12-10",
-      "verified_scope": "通过 MuMu 开发者服务中心或网易游戏客服专区转接，版权直投邮箱待核验（勿用隐私邮箱 neprivacy 替代版权下架）",
+      "verified_at": "2026-12-11",
+      "verified_scope": "MuMu 模拟器官网在线客服/开发者服务中心工单为主（neprivacy@service.netease.com 仅用于隐私/网络安全合规，勿用于版权下架）；商业版权/违法违规可抄送或同步至网易集团举报邮箱 jubao@corp.netease.com",
       "subject_pattern": "",
-      "filing_guide": "通过 MuMu 开发者服务中心工单提交涉侵权应用包名、截图与权属文件。",
+      "filing_guide": "1. 通过 MuMu 模拟器官网在线客服/开发者服务中心工单提交涉侵权应用包名、截图与权属文件（营业执照/身份证、软著/商标证书）。\n2. 涉及商业版权或违法违规内容，可同步反馈至网易集团举报邮箱 jubao@corp.netease.com 或致电网易客服总机 95163000。",
       "required_fields": [
         "MuMu商店截图与包名",
         "权属证明",
