@@ -15,6 +15,14 @@ A local-first workbench for game developers, indie studios, publishers, and lega
 
 ---
 
+## 30-Second Walkthrough (Fictional Demo)
+
+> Watch how a fictional overseas indie game (*Neon Hollow*) pairs earliest-release proof with separate mainland China complaint routes and exports a Simplified Chinese notice offline (synthetic English narration, fictional sample data only).
+
+https://github.com/user-attachments/assets/8254cf68-2e4e-452e-9cce-51a4587d695c
+
+---
+
 ## Screenshots (Fictional Demo Data)
 
 > All screenshots below use the built-in fictional overseas indie game demo (`Aurora Pixel Studio LLC` / `Neon Hollow`) with zero real credentials or private case files.
