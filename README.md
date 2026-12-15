@@ -1,12 +1,12 @@
 # CN Game IP Takedown Workbench
 
-**English** | [**简体中文**](./README_ZH.md)
-
-[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d)
+**English** | [**简体中文**](./README_ZH.md) | [**Live Route Explorer (No Install)**](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/) | [**57-Route Table**](./docs/CATALOG.md)
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D22.13%20%7C%2024%20LTS-339933.svg)](https://nodejs.org/)
 [![Local First](https://img.shields.io/badge/Architecture-Local--First%20SQLite-4f46e5.svg)](#quick-start)
+[![Live Catalog](https://img.shields.io/badge/Live_Directory-57_CN_Routes-0ea5e9.svg)](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d)
 
 > **Prepare evidence and platform-specific complaint packages locally.**
 > Open source (Apache-2.0). Human-reviewed submissions. No removal guarantee.

@@ -1,7 +1,12 @@
 {
   "name": "cn-game-ip-takedown-workbench",
-  "version": "0.1.0",
-  "description": "中国境内游戏平台侵权举报与下架维权工作台（本地优先、业务线级渠道目录、合规风控与多通道提交）",
+  "version": "0.2.0",
+  "description": "Local-first open-source workbench (10-language UI, 57 China platform routes) to organize game copyright takedown evidence and export compliant Chinese PDF/.eml/.zip notices offline.",
+  "homepage": "https://genwaygenway.github.io/cn-game-ip-takedown-workbench/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Genwaygenway/cn-game-ip-takedown-workbench.git"
+  },
   "license": "Apache-2.0",
   "keywords": [
     "china-game-ip",
@@ -28,10 +33,12 @@
     "build": "npm run build:client && npm run build:server",
     "build:client": "vite build",
     "build:server": "tsc -p tsconfig.server.json",
+    "prestart": "node scripts/ensure-build.mjs",
     "start": "node dist/server/server/index.js",
     "mcp": "tsx server/mcp.ts",
     "mcp:prod": "node dist/server/server/mcp.js",
     "catalog:validate": "node scripts/validate-catalog.mjs",
+    "docs:catalog": "node scripts/build-catalog-docs.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p tsconfig.client.json",
     "test": "tsx --test tests/*.test.ts"
   },

@@ -1,12 +1,12 @@
 # 中国游戏维权与侵权下架工作台（CN Game IP Takedown Workbench）
 
-**简体中文** | [English](./README.md)
-
-[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d)
+**简体中文** | [English](./README.md) | [**在线渠道速查表（免安装）**](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/) | [**57 条业务线总表**](./docs/CATALOG.md)
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D22.13%20%7C%2024%20LTS-339933.svg)](https://nodejs.org/)
 [![Local First](https://img.shields.io/badge/Architecture-Local--First%20SQLite-4f46e5.svg)](#技术架构)
+[![Live Catalog](https://img.shields.io/badge/在线速查-57条中国游戏维权渠道-0ea5e9.svg)](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d)
 
 一套面向中国境内游戏研发、独立游戏工作室、海外出海/独立开发者、发行商与法务运营的**开源、本地优先**维权材料与侵权投诉工作台。
 
