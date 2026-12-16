@@ -403,9 +403,12 @@ export function registerCaseRoutes(app: FastifyInstance, ctx: AppContext): void 
     const now = new Date().toISOString();
     const reqBody = (req.body ?? {}) as { template_id?: string };
 
-    // 如果未指定模板且该游戏仅登记了海外首发/海外权属（无国内软著），自动选用《伯尔尼公约》海外首发模板！
-    let defaultTemplateId = reqBody.template_id?.trim() || 'tpl-formal-notice';
-    if (!reqBody.template_id && caseRow.game_id) {
+    // 按平台业务线自动选择最合适的通知函模板（用户未手动强制指定 template_id 时）：
+    // - Google Play (GP) 与 Apple App Store (iOS 全球区 / DMCA / 名称争议 / Search Ads)：自动选用英文 DMCA 或 Trademark 模板
+    // - 国内渠道且仅登记海外首发权属（无国内软著）：自动选用《伯尔尼公约》中文海外首发模板
+    const forcedTemplateId = reqBody.template_id?.trim() || '';
+    let cnDefaultTemplateId = forcedTemplateId || 'tpl-formal-notice';
+    if (!forcedTemplateId && caseRow.game_id) {
       const gameRights = ctx.db.all<{ right_type: string }>(
         'SELECT right_type FROM rights WHERE game_id = ?',
         caseRow.game_id
@@ -415,13 +418,32 @@ export function registerCaseRoutes(app: FastifyInstance, ctx: AppContext): void 
       );
       const hasDomesticSoft = gameRights.some((r) => r.right_type === 'SOFTWARE_COPYRIGHT');
       if (hasOverseas && !hasDomesticSoft) {
-        defaultTemplateId = 'tpl-overseas-formal-notice';
+        cnDefaultTemplateId = 'tpl-overseas-formal-notice';
       }
     }
+
+    const resolveRouteTemplateId = (route: Record<string, unknown>): string => {
+      if (forcedTemplateId) return forcedTemplateId;
+      const category = String(route.category || '');
+      const routeIdStr = String(route.id || '');
+      const procedureType = String(route.procedure_type || '');
+      const isGlobalGpOrIos =
+        category === 'GOOGLE_PLAY' ||
+        (category === 'IOS_STORE' && routeIdStr !== 'rt-apple-appstore-cn');
+      if (isGlobalGpOrIos) {
+        if (procedureType === 'NAME_TRADEMARK_CLAIM') {
+          return 'tpl-gp-ios-trademark-notice';
+        }
+        return 'tpl-gp-ios-dmca-notice';
+      }
+      return cnDefaultTemplateId;
+    };
 
     for (const [routeId, routeTargets] of byRoute.entries()) {
       const route = ctx.db.get<Record<string, unknown>>('SELECT * FROM platform_routes WHERE id = ?', routeId);
       if (!route) continue;
+
+      const routeTemplateId = resolveRouteTemplateId(route);
 
       let existing = ctx.db.get<{ id: string }>(
         'SELECT id FROM complaints WHERE case_id = ? AND route_id = ?',
@@ -434,7 +456,7 @@ export function registerCaseRoutes(app: FastifyInstance, ctx: AppContext): void 
         complaintId = shortId('cmp');
         const complaintNo = `CMP-${now.slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
         const strategy = String(route.strategy);
-        // 关键风控（华为等条件备用渠道）：普通场景默认不自动填充 conditional_email！
+        // 关键风控（华为/Google Play/Apple 等条件备用渠道）：普通场景默认不自动填充 conditional_email！
         const defaultTo =
           strategy === 'PORTAL_ONLY' || strategy === 'PORTAL_PRIMARY_EMAIL_CONDITIONAL' || strategy === 'UNAVAILABLE_PENDING'
             ? ''
@@ -451,7 +473,7 @@ export function registerCaseRoutes(app: FastifyInstance, ctx: AppContext): void 
           caseId,
           routeId,
           complaintNo,
-          defaultTemplateId,
+          routeTemplateId,
           defaultTo,
           JSON.stringify(defaultCc),
           JSON.stringify(sendableEvidence),

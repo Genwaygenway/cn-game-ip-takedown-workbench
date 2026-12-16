@@ -1,8 +1,8 @@
 ---
 name: game-ip-takedown
 description: >-
-  通过内置 MCP Server 自动化执行中国境内游戏平台侵权维权工作流（支持国内软著/商标/版号游戏与海外首发无国内软著/版号游戏）：
-  自动检索 57 条平台业务线、建档、建案、录入跨平台侵权目标与证据文件、按业务线拆组隔离并导出全套 PDF/EML/ZIP 提交材料包；
+  通过内置 MCP Server 自动化执行中国境内渠道以及 Google Play（GP）与 Apple App Store（iOS）游戏侵权维权工作流（支持国内软著/商标/版号游戏与海外首发无国内软著/版号游戏）：
+  自动检索 64 条平台业务线、建档、建案、录入跨平台侵权目标与证据文件、按业务线拆组隔离并导出全套中文/英文 DMCA PDF/EML/ZIP 提交材料包；
   在严格获得用户人工审阅确认后，执行白名单测试发信或正式 SMTP 发函与回函跟进。
 ---
 
@@ -31,8 +31,8 @@ description: >-
 
 AI 按以下 5 步依次调用 MCP 工具：
 
-0. **（可选）浅层合规排查**：如用户尚未集齐侵权链接，先调用 `shallow_scan_platforms` 通过 Apple App Store 中国区官方 API、Steam 公开检索与境内渠道公开直达链接排查候选线索，交由用户确认后再入案。
-1. **检索目标平台业务线**：调用 `search_china_game_platforms` 精准匹配各平台对应的业务线 `route_id`（严禁把广告素材、应用商店、小游戏、名称抢注混投）。
+0. **（可选）浅层合规排查**：如用户尚未集齐侵权链接，先调用 `shallow_scan_platforms` 通过 Apple App Store 中国区 & 全球/美区官方 API、Steam 公开检索与 Google Play / 境内渠道公开直达链接排查候选线索，交由用户确认后再入案。
+1. **检索目标平台业务线**：调用 `search_china_game_platforms` 精准匹配各平台对应的业务线 `route_id`（含 Google Play 版权 DMCA / 商标 / 仿冒、Apple App Store 中国区 / 全球区 / 名称争议 / DMCA / Search Ads 及中国境内各渠道，严禁把广告素材、应用商店、小游戏、名称抢注混投）。
 2. **建主体与游戏档案**：调用 `upsert_party_and_game`。
    - **国内游戏**：登记 `SOFTWARE_COPYRIGHT` / `ART_AUDIO_COPYRIGHT` / `TRADEMARK` / `GAME_ISBN_APPROVAL`。
    - **海外首发无国内软著/版号游戏**：使用 `OVERSEAS_FIRST_PUBLICATION`（在 `registration_no` 中写明 Steam/App Store/Google Play AppID 与早于盗版方的首发日期，并在 `scope_note` 说明已附海外商店后台截图与创作底稿）。

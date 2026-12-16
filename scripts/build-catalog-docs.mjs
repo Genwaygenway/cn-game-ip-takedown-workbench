@@ -22,7 +22,8 @@ const CATEGORY_META = {
   CLOUD_GAMING: { en: 'Cloud Gaming', zh: '云游戏平台' },
   ECOMMERCE_CLOUDDISK: { en: 'E-Commerce & Cloud Drives', zh: '电商 / 网盘节点' },
   PC_STORE: { en: 'PC Stores', zh: 'PC 游戏平台' },
-  IOS_STORE: { en: 'iOS App Store CN', zh: 'Apple App Store 中国区' },
+  IOS_STORE: { en: 'Apple App Store (iOS Global & CN)', zh: 'Apple App Store（iOS 全球与中国区）' },
+  GOOGLE_PLAY: { en: 'Google Play Store (GP)', zh: 'Google Play（GP 全球商店）' },
   HISTORICAL: { en: 'Historical / Legacy Channels', zh: '历史归档渠道' },
 };
 
@@ -361,7 +362,7 @@ const html = `<!doctype html>
         statVerified: 'Officially Verified',
         statEmail: 'Direct-Email Eligible',
         disclaimer: 'Disclaimer: Platform names are listed strictly to document copyright complaint routing compatibility. Listing a platform implies no partnership, endorsement, wrongdoing, or guaranteed email access. Workflow reference only — not legal advice and no guarantee of removal.',
-        searchPlaceholder: 'Search platform, alias, email, or route ID (e.g. xiaomi, taptap, wechat, huawei)...',
+        searchPlaceholder: 'Search platform, alias, email, or route ID (e.g. google play, app store, xiaomi, taptap, wechat)...',
         allCategories: 'All Categories',
         allVerifications: 'All Verification Statuses',
         allStrategies: 'All Submission Strategies',
@@ -394,7 +395,7 @@ const html = `<!doctype html>
         statVerified: '官方已核验',
         statEmail: '支持邮箱直发',
         disclaimer: '免责声明：平台名称仅用于说明版权投诉入口适配范围，不代表任何合作、背书、指控或邮箱必然可达。本目录仅为工作流参考，不构成个案法律意见，也不保证下架结果。',
-        searchPlaceholder: '搜索平台名、别名、邮箱或路由 ID（如 小米、TapTap、微信、华为、抖音）...',
+        searchPlaceholder: '搜索平台名、别名、邮箱或路由 ID（如 Google Play、App Store、iOS、小米、TapTap、微信）...',
         allCategories: '全部分类',
         allVerifications: '全部核验状态',
         allStrategies: '全部提交方式',

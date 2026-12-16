@@ -441,7 +441,8 @@ export const UI_EN = {
   'enum.category.CLOUD_GAMING': 'Cloud Gaming',
   'enum.category.PC_STORE': 'PC Stores & Launchers',
   'enum.category.CONTENT_SOCIAL': 'Content / Live / Social',
-  'enum.category.IOS_STORE': 'iOS (China App Store)',
+  'enum.category.IOS_STORE': 'Apple App Store (iOS Global & CN)',
+  'enum.category.GOOGLE_PLAY': 'Google Play Store (GP)',
   'enum.category.ECOMMERCE_CLOUDDISK': 'E-Commerce / Cloud Drives / Search',
   'enum.category.HISTORICAL': 'Historical Archive (Blocked)',
 

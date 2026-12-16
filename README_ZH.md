@@ -1,11 +1,11 @@
 # 中国游戏维权与侵权下架工作台（CN Game IP Takedown Workbench）
 
-**简体中文** | [English](./README.md) | [**在线渠道速查表（免安装）**](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/) | [**57 条业务线总表**](./docs/CATALOG.md)
+**简体中文** | [English](./README.md) | [**在线渠道速查表（免安装）**](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/) | [**64 条业务线总表**](./docs/CATALOG.md)
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D22.13%20%7C%2024%20LTS-339933.svg)](https://nodejs.org/)
 [![Local First](https://img.shields.io/badge/Architecture-Local--First%20SQLite-4f46e5.svg)](#技术架构)
-[![Live Catalog](https://img.shields.io/badge/在线速查-57条中国游戏维权渠道-0ea5e9.svg)](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/)
+[![Live Catalog](https://img.shields.io/badge/在线速查-64条游戏维权渠道(含GP与iOS)-0ea5e9.svg)](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d)
 
 一套面向中国境内游戏研发、独立游戏工作室、海外出海/独立开发者、发行商与法务运营的**开源、本地优先**维权材料与侵权投诉工作台。
@@ -41,15 +41,17 @@ https://github.com/user-attachments/assets/8254cf68-2e4e-452e-9cce-51a4587d695c
 
 ## 核心特性
 
-### 1. 中国境内游戏平台渠道目录（独立数据包 · 社区共建）
-独立维护在 [catalog/cn-game-platforms.json](./catalog/cn-game-platforms.json)，当前版本收录 **12 大类、31 个平台集团、57 条细分业务线记录**（每条均独立标注核验状态、适用范围与提交方式；其中包含官方已核验直发邮箱、在线优先+条件备用邮箱、仅在线工单，以及仍待核验/历史归档条目——**并非 57 条全部可直接发信**）：
+### 1. 中国境内 + Google Play（GP）+ Apple App Store（iOS）全渠道目录（独立数据包 · 社区共建）
+独立维护在 [catalog/cn-game-platforms.json](./catalog/cn-game-platforms.json)，当前版本收录 **13 大类、32 个平台集团、64 条细分业务线记录**（每条均独立标注核验状态、适用范围与提交方式；其中包含官方已核验直发邮箱、在线优先+条件备用邮箱、仅在线工单，以及仍待核验/历史归档条目——**并非 64 条全部可直接发信**）：
+- **Google Play（GP 全球应用商店）**：版权侵权与 DMCA 下架（Google Legal Help 在线优先 + `dmca-agent@google.com` 法定备用）、注册商标侵权投诉、仿冒/山寨与政策违规举报（Impersonation / Copycat）
+- **Apple App Store（iOS 全球与中国区）**：中国区内容与版权争议（`ipCN@apple.com` 条件备用）、全球/海外区内容与知识产权争议（`AppStoreNotices@apple.com` 条件跟进）、独立应用名称/商标占用争议（App Name Dispute）、Apple Legal 正式 DMCA 版权通知（`copyrightnotices@apple.com`）、Apple Search Ads 搜索广告侵权争议（含品牌关键词竞价红线提示）
 - **手机厂商商店与游戏中心**：小米游戏 / 小米应用商店、华为应用市场（在线优先 + 账号冻结条件备用）、OPPO / 欢太（含一加/真我）、vivo（含 iQOO）、荣耀、三星 Galaxy Store、魅族、联想乐商店、努比亚/红魔
 - **综合安卓渠道与游戏社区**：腾讯应用宝、九游（阿里游戏）、TapTap、好游快爆、4399（二选一替代邮箱禁群发）、哔哩哔哩游戏、233乐园、360 手机助手、百度手机助手、豌豆荚
 - **聚合游戏盒与折扣联运**：7723 游戏盒、虫虫助手、酷安、光环助手/悟饭/葫芦侠等建档线索
 - **小游戏 / 快游戏宿主**：微信小游戏、QQ 小游戏、抖音小游戏（原创保护 / 商标抢注必抄送分线）、抖音游戏合作平台、快手小游戏、支付宝小程序、百度智能小程序
 - **广告买量平台**：抖音/巨量引擎广告、腾讯广告/广点通、快手磁力引擎、百度营销
 - **安卓模拟器、云游戏与 PC 平台**：蓝叠、雷电、网易 MuMu、夜神、逍遥、咪咕快游、网易云游戏、腾讯先锋/START、WeGame、蒸汽平台
-- **内容/直播/社交、iOS 与交易网盘节点**：QQ群/频道、B站社区、小红书、微博、斗鱼、虎牙、**Apple App Store 中国区**、淘宝/天猫/闲鱼 阿里 IPP、拼多多 IPP、百度网盘
+- **内容/直播/社交与交易网盘节点**：QQ群/频道、B站社区、小红书、微博、斗鱼、虎牙、淘宝/天猫/闲鱼 阿里 IPP、拼多多 IPP、百度网盘
 - **三维度独立标记**：通道策略 × 核验状态 × 运营状态，支持本地新增私有覆盖入口。
 
 > **不写代码也能参与渠道共建**：发现某条业务线邮箱变更或改为仅在线工单，直接提交 [渠道更新 Issue](./.github/ISSUE_TEMPLATE/catalog-update.yml) 或修改 `catalog/cn-game-platforms.json` 发起 PR（附官方公示来源 URL 即可）。
@@ -63,7 +65,7 @@ https://github.com/user-attachments/assets/8254cf68-2e4e-452e-9cce-51a4587d695c
 ### 3. 硬性合规风控引擎（`SubmissionPolicy`）与离线材料导出
 - **安装后可离线整理与导出（无需配置 SMTP）**：支持一键导出正式排版**中文 PDF 通知函**（留出盖章签字栏，绝不伪造公章）、标准 **`.eml` 邮件草稿**、**单平台完整提交材料包 `.zip`**（含 PDF、EML、工单字段表、逐项上传证据目录与 SHA-256 `manifest.json`）以及**工单字段一键复制面板**。
 - **不可变快照与 `payload_hash` 审批锁定**：审核批准绑定具体内容哈希；审核后只要改动正文、收件人或任一附件，原审批自动失效，须重新审阅。*(注：SHA-256 哈希用于校验本地文件与审批版本一致性，不替代真实性审查、公证或司法认定。)*
-- **内置版本化中国法条库**：按权利与事实按需选用《民法典》第 1195/1196 条、《信息网络传播权保护条例》第 14–17 条、《商标法》第 57 条及 **2025 年 10 月 15 日施行的《反不正当竞争法》第 7 条**。
+- **内置版本化法条库与多语言模板**：国内渠道按需选用《民法典》第 1195/1196 条、《信息网络传播权保护条例》第 14–17 条、《商标法》第 57 条及 **2025 年 10 月 15 日施行的《反不正当竞争法》第 7 条**；**Google Play 与 Apple App Store 全球/DMCA 渠道**自动匹配 **英文 DMCA（17 U.S.C. § 512(c)(3)）下架通知函** 或 **英文商标/名称争议陈述模板**，并附带英文表单一键复制字段。
 - **安全发信保护**：离线 Dry-run、强制替换所有 To/CC/BCC 的白名单测试发信、本机 AES-256-GCM 加密 SMTP 凭证、发信前最终摘要核对弹窗、SMTP 中断自动标记 `UNCERTAIN` 锁定防重复发函。
 
 ### 4. 海外首发无国内软著/版号游戏专项支持 & 10 语种界面
@@ -92,9 +94,9 @@ MCP 配置示例（Claude Code / Codex / Antigravity / Cursor）：
 
 ### 6. 浅层合规排查与可扩展 Provider 插件接口
 - **内置浅层排查**（仅调用合法公开接口与公开检索直达，不绕过登录、验证码或反爬限制）：
-  - 调用 **Apple App Store 中国区官方公开 iTunes Search API** 与 **Steam 公开检索接口**按关键词浅层检索，并自动比对自家授权白名单标记；
-  - 自动生成 TapTap、小米、应用宝、九游、4399、好游快爆、7723、B站、华为、OPPO/vivo/荣耀、小游戏与百度网盘的**公开检索直达矩阵**；
-  - 支持粘贴发现的疑似侵权链接，自动推断所属业务线 `route_id` 及包名/AppID 并一键转入案件。
+  - 调用 **Apple App Store 中国区 & 全球/美区官方公开 iTunes Search API** 与 **Steam 公开检索接口**按关键词浅层检索，并自动比对自家授权白名单标记；
+  - 自动生成 **Google Play（GP）**、Apple App Store 多区及 TapTap、小米、应用宝、九游、4399、好游快爆、7723、B站、华为、OPPO/vivo/荣耀、小游戏与百度网盘的**公开检索直达矩阵**；
+  - 支持粘贴发现的疑似侵权链接（含 `play.google.com` 与 `apps.apple.com`），自动推断所属业务线 `route_id` 及包名/AppID 并一键转入案件。
 - **深层排查留给开发者扩展**：[server/services/discovery.ts](./server/services/discovery.ts) 暴露标准 `DiscoveryProvider` 接口与 `DiscoveryRegistry` 注册表（支持 `buildApp({ extraDiscoveryProviders })` 注入），开发者可自行对接合规商业情报 API 或图像相似度服务。
 
 ### 7. 三套独立状态机与跟进闭环

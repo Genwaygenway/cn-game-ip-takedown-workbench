@@ -443,7 +443,8 @@ export const UI_KO: TranslationDict = {
   'enum.category.CLOUD_GAMING': '클라우드 게이밍',
   'enum.category.PC_STORE': 'PC 스토어 및 런처',
   'enum.category.CONTENT_SOCIAL': '콘텐츠 / 라이브 / 소셜',
-  'enum.category.IOS_STORE': 'iOS (중국 App Store)',
+  'enum.category.IOS_STORE': 'Apple App Store (iOS 글로벌/중국)',
+  'enum.category.GOOGLE_PLAY': 'Google Play 스토어 (GP)',
   'enum.category.ECOMMERCE_CLOUDDISK': '이커머스 / 클라우드 드라이브 / 검색',
   'enum.category.HISTORICAL': '종료·이력 아카이브 (발송 차단)',
 

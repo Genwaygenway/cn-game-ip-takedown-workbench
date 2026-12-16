@@ -27,7 +27,7 @@ export const MCP_TOOLS = [
   {
     name: 'shallow_scan_platforms',
     description:
-      '执行合规浅层排查：调用内置公开接口（Apple App Store 中国区官方 API、Steam 公开检索）自动排查疑似同名/近似名游戏并比对自家授权白名单，同时返回境内各大商店（TapTap/小米/应用宝/九游/4399/好游快爆/7723/华为/OV/小游戏等）公开检索直达链接。',
+      '执行合规浅层排查：调用内置公开接口（Apple App Store 中国区 & 全球/美区官方 API、Steam 公开检索）自动排查疑似同名/近似名游戏并比对自家授权白名单，同时返回 Google Play（GP）、App Store 多区及境内各大商店（TapTap/小米/应用宝/九游/4399/好游快爆/7723/华为/OV/小游戏等）公开检索直达链接。',
     inputSchema: {
       type: 'object',
       required: ['keyword'],
@@ -41,12 +41,12 @@ export const MCP_TOOLS = [
   {
     name: 'search_china_game_platforms',
     description:
-      '检索中国境内 57 条游戏平台/小游戏/广告/模拟器/云游戏/App Store 侵权投诉业务线，返回官方邮箱、在线工单链接、核验状态与提交指引。',
+      '检索 64 条游戏平台/小游戏/广告/模拟器/云游戏以及 Google Play（GP）与 Apple App Store（iOS 全球/中国区/名称争议/DMCA/Search Ads）侵权投诉业务线，返回官方邮箱、在线工单链接、核验状态与提交指引。',
     inputSchema: {
       type: 'object',
       properties: {
-        search: { type: 'string', description: '关键词（如 小米、华为、OPPO、vivo、TapTap、抖音、微信、九游）' },
-        category: { type: 'string', description: '可选大类过滤（OEM_STORE / ANDROID_COMMUNITY / MINIGAME_HOST / AD_NETWORK / IOS_STORE 等）' },
+        search: { type: 'string', description: '关键词（如 Google Play、GP、App Store、iOS、小米、华为、OPPO、vivo、TapTap、抖音、微信、九游）' },
+        category: { type: 'string', description: '可选大类过滤（GOOGLE_PLAY / IOS_STORE / OEM_STORE / ANDROID_COMMUNITY / MINIGAME_HOST / AD_NETWORK 等）' },
         direct_email_only: { type: 'boolean', description: '是否仅返回支持 SMTP 邮件直发的渠道' },
       },
     },

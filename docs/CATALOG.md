@@ -1,6 +1,6 @@
 # China Game IP Takedown Platform Directory
 
-> **Catalog Version**: `v2026.12.11-cn` · **Updated**: `2026-12-11` · **31 platform groups / 57 service routes** (34 officially verified, 29 direct-email eligible)
+> **Catalog Version**: `v2026.12.16-cn-gp-ios` · **Updated**: `2026-12-16` · **32 platform groups / 64 service routes** (41 officially verified, 30 direct-email eligible)
 >
 > **Interactive Browser Explorer**: [Open live searchable directory](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/) · **Main Repo**: [CN Game IP Takedown Workbench](../README.md)
 >
@@ -17,7 +17,8 @@
 - [Cloud Gaming / 云游戏平台](#cloud-gaming-云游戏平台) (3)
 - [PC Stores / PC 游戏平台](#pc-stores-pc-游戏平台) (2)
 - [Content, Video & Social / 内容 / 直播 / 社交平台](#content-video-social-内容-直播-社交平台) (6)
-- [iOS App Store CN / Apple App Store 中国区](#ios-app-store-cn-apple-app-store-中国区) (1)
+- [Apple App Store (iOS Global & CN) / Apple App Store（iOS 全球与中国区）](#apple-app-store-ios-global-cn-apple-app-storeios-全球与中国区) (5)
+- [Google Play Store (GP) / Google Play（GP 全球商店）](#google-play-store-gp-google-playgp-全球商店) (3)
 - [E-Commerce & Cloud Drives / 电商 / 网盘节点](#e-commerce-cloud-drives-电商-网盘节点) (3)
 - [Historical / Legacy Channels / 历史归档渠道](#historical-legacy-channels-历史归档渠道) (1)
 
@@ -118,11 +119,23 @@
 | `rt-douyu` | **斗鱼直播（版权与私服直播举报）** | Direct Email | Verified Official | `dyreport@douyu.tv`<br>[Portal](https://www.douyu.com/) | [Official Ref](https://www.douyu.com/) |
 | `rt-huya` | **虎牙直播** | Online Portal Only | Pending Verification | [Portal](https://www.huya.com/) | [Official Ref](https://www.huya.com/) |
 
-## iOS App Store CN / Apple App Store 中国区
+## Apple App Store (iOS Global & CN) / Apple App Store（iOS 全球与中国区）
 
 | Route ID | Service / Business Line | Strategy | Verification | Email / Portal | Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `rt-apple-appstore-cn` | **Apple App Store（中国区内容与版权争议）** | Portal Primary + Conditional Email | Verified Official | Cond: `ipCN@apple.com`<br>[Portal](https://www.apple.com/legal/internet-services/itunes/appstorenotices/) | [Official Ref](https://www.apple.com/legal/internet-services/itunes/appstorenotices/) |
+| `rt-apple-appstore-cn` | **Apple App Store（iOS 中国区内容与版权争议）** | Portal Primary + Conditional Email | Verified Official | Cond: `ipCN@apple.com`<br>[Portal](https://www.apple.com/legal/internet-services/itunes/appstorenotices/) | [Official Ref](https://www.apple.com/legal/internet-services/itunes/appstorenotices/) |
+| `rt-apple-appstore-global` | **Apple App Store（iOS 全球/海外区内容与知识产权争议）** | Portal Primary + Conditional Email | Verified Official | Cond: `AppStoreNotices@apple.com`<br>[Portal](https://www.apple.com/legal/internet-services/itunes/appstorenotices/) | [Official Ref](https://www.apple.com/legal/internet-services/itunes/appstorenotices/) |
+| `rt-apple-appstore-name-dispute` | **Apple App Store（iOS 应用名称/商标占用争议）** | Online Portal Only | Verified Official | [Portal](https://www.apple.com/legal/intellectual-property/app-name-dispute.html) | [Official Ref](https://www.apple.com/legal/intellectual-property/app-name-dispute.html) |
+| `rt-apple-dmca-copyright` | **Apple Legal DMCA 版权侵权下架通知（iOS / Apple 服务）** | Portal + Email | Verified Official | `copyrightnotices@apple.com`<br>[Portal](https://www.apple.com/legal/contact/copyright-infringement) | [Official Ref](https://www.apple.com/legal/contact/copyright-infringement) |
+| `rt-apple-search-ads` | **Apple Search Ads（App Store 搜索广告素材/商标争议）** | Online Portal Only | Verified Official | [Portal](https://www.apple.com/legal/internet-services/itunes/appstorenotices/) | [Official Ref](https://www.apple.com/legal/internet-services/itunes/appstorenotices/) |
+
+## Google Play Store (GP) / Google Play（GP 全球商店）
+
+| Route ID | Service / Business Line | Strategy | Verification | Email / Portal | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `rt-google-play-copyright-dmca` | **Google Play 版权侵权与 DMCA 下架投诉（包体/美术/代码）** | Portal Primary + Conditional Email | Verified Official | Cond: `dmca-agent@google.com`<br>[Portal](https://support.google.com/legal/troubleshooter/1114905) | [Official Ref](https://support.google.com/legal/answer/3110420) |
+| `rt-google-play-trademark` | **Google Play 商标侵权投诉（注册商标名称/图标/品牌）** | Online Portal Only | Verified Official | [Portal](https://support.google.com/legal/troubleshooter/1114905) | [Official Ref](https://support.google.com/legal/troubleshooter/1114905) |
+| `rt-google-play-impersonation` | **Google Play 仿冒/山寨应用与政策违规举报（Impersonation / Copycat）** | Online Portal Only | Verified Official | [Portal](https://support.google.com/googleplay/android-developer/contact/takedown) | [Official Ref](https://support.google.com/googleplay/answer/2853570) |
 
 ## E-Commerce & Cloud Drives / 电商 / 网盘节点
 

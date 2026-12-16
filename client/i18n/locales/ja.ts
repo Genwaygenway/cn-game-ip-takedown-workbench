@@ -443,7 +443,8 @@ export const UI_JA: TranslationDict = {
   'enum.category.CLOUD_GAMING': 'クラウドゲーミング',
   'enum.category.PC_STORE': 'PC ストア・ランチャー',
   'enum.category.CONTENT_SOCIAL': '動画 / 配信 / SNS プラットフォーム',
-  'enum.category.IOS_STORE': 'iOS（中国 App Store）',
+  'enum.category.IOS_STORE': 'Apple App Store（iOS グローバル・中国）',
+  'enum.category.GOOGLE_PLAY': 'Google Play ストア（GP）',
   'enum.category.ECOMMERCE_CLOUDDISK': 'EC / クラウドストレージ / 検索ノード',
   'enum.category.HISTORICAL': '過去アーカイブ（送信禁止）',
 

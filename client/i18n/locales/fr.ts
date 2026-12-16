@@ -443,7 +443,8 @@ export const UI_FR: TranslationDict = {
   'enum.category.CLOUD_GAMING': 'Cloud Gaming',
   'enum.category.PC_STORE': 'Boutiques PC & launchers',
   'enum.category.CONTENT_SOCIAL': 'Contenu / Live / Réseaux sociaux',
-  'enum.category.IOS_STORE': 'iOS (App Store Chine)',
+  'enum.category.IOS_STORE': 'Apple App Store (iOS Mondial & Chine)',
+  'enum.category.GOOGLE_PLAY': 'Google Play Store (GP)',
   'enum.category.ECOMMERCE_CLOUDDISK': 'E-commerce / Disques cloud / Recherche',
   'enum.category.HISTORICAL': 'Archive historique (bloqué)',
 

@@ -10,7 +10,8 @@ export type PlatformCategory =
   | 'CLOUD_GAMING'        // 云游戏与云电脑
   | 'PC_STORE'            // PC 商城、启动器与联运平台
   | 'CONTENT_SOCIAL'      // 内容、直播与社交传播平台
-  | 'IOS_STORE'           // iOS 渠道（中国区 App Store）
+  | 'IOS_STORE'           // Apple App Store（iOS 全球与中国区）
+  | 'GOOGLE_PLAY'         // Google Play（GP 全球应用商店）
   | 'ECOMMERCE_CLOUDDISK' // 配套交易、网盘与搜索节点
   | 'HISTORICAL';         // 历史渠道线索（仅检索，禁发信）
 
@@ -24,7 +25,8 @@ export const PLATFORM_CATEGORY_LABELS: Record<PlatformCategory, string> = {
   CLOUD_GAMING: '云游戏/云电脑',
   PC_STORE: 'PC 商城与启动器',
   CONTENT_SOCIAL: '内容/直播/社交传播',
-  IOS_STORE: 'iOS 渠道（App Store）',
+  IOS_STORE: 'Apple App Store（iOS）',
+  GOOGLE_PLAY: 'Google Play（GP 商店）',
   ECOMMERCE_CLOUDDISK: '电商/网盘/搜索节点',
   HISTORICAL: '历史渠道线索（禁发）',
 };

@@ -156,6 +156,28 @@ const SEED_LEGAL_CLAUSES = [
     clause_text: '中华人民共和国系《伯尔尼保护文学和艺术作品公约》缔约国。根据该公约自动保护原则及《中华人民共和国著作权法》第2条、第12条规定，境外主体及在海外平台首发的游戏软件、美术、音视频及文字作品，自创作完成之日起即依法受中国著作权法保护，无需以在中国境内办理软件著作权登记或取得国内游戏版号为前提；在作品及官方发行商店（如 Steam、App Store、Google Play 等）上署名的自然人、法人或非法人组织，在无相反证明时依法推定为著作权人。',
     caution_note: '适用于海外上架、未办理中国国内软著/版号的游戏维权；请随函附海外商店开发者后台截图、早于被投诉方的首次上架时间证明及创作底稿。如对方提出反通知，部分严格渠道可能进一步要求补充中文译文或公证/海牙认证（Apostille）。',
   },
+  {
+    id: 'lc-dmca-512c3',
+    code: 'US_DMCA_512_C_3',
+    title: 'DMCA 17 U.S.C. § 512(c)(3)（Google Play / Apple App Store 版权下架要件）',
+    law_name: 'Digital Millennium Copyright Act (17 U.S.C. § 512)',
+    article_ref: '17 U.S.C. § 512(c)(3) & § 512(f)',
+    effective_date: '1998-10-28',
+    applicable_facts: ['UNAUTH_PACKAGE', 'ART_ASSET_COPY', 'AD_CREATIVE_COPY', 'CHEAT_PRIVATE_SERVER'],
+    clause_text: 'Pursuant to the Digital Millennium Copyright Act (17 U.S.C. § 512(c)(3)), this notice identifies the copyrighted game work, the exact infringing Google Play / Apple App Store URL(s) and package/App IDs, and includes the complainant’s contact information, good-faith belief statement, statement of accuracy under penalty of perjury, and authorized signature. Under 17 U.S.C. § 512(f), any person who knowingly materially misrepresents that material is infringing may be subject to liability.',
+    caution_note: '适用于向 Google Play（Google Legal / dmca-agent@google.com）及 Apple App Store（App Store Content Dispute / copyrightnotices@apple.com）提交版权侵权下架通知；注意 Google 可能向 Lumen Database 公开通知，且双方将收到对方的联系方式。',
+  },
+  {
+    id: 'lc-gp-ios-trademark',
+    code: 'GP_IOS_TRADEMARK_IMPERSONATION',
+    title: 'Google Play / Apple App Store 注册商标侵权与仿冒应用政策依据',
+    law_name: 'Lanham Act / 全球注册商标法与 Google Play / App Store 知识产权政策',
+    article_ref: '15 U.S.C. § 1114 / Platform IP & Impersonation Policies',
+    effective_date: '2024-01-01',
+    applicable_facts: ['NAME_ICON_TRADEMARK', 'RESKIN_SUSPECTED', 'AD_CREATIVE_COPY'],
+    clause_text: 'Unauthorized use of an identical or confusingly similar registered trademark in an app title, icon, developer name, or store listing on Google Play or the Apple App Store infringes trademark rights and violates Google Play Intellectual Property / Impersonation Policies and Apple App Store Review Guidelines (Section 5.2). Rights holders should provide trademark registration numbers, jurisdictions, classes, and concrete likelihood-of-confusion evidence.',
+    caution_note: '适用于 Google Play Trademark / Impersonation 及 Apple App Store Content Dispute / App Name Dispute；纯品牌词作为 Apple Search Ads 竞价关键词通常不被 Apple 受理。',
+  },
 ];
 
 const SEED_TEMPLATES = [
@@ -268,6 +290,110 @@ const SEED_TEMPLATES = [
 
 投诉方（签字/盖章）：{{complainant_name}}
 日期：{{date_cn}}`,
+  },
+  {
+    id: 'tpl-gp-ios-dmca-notice',
+    name: 'Google Play / Apple App Store（GP / iOS）英文 DMCA 与知识产权下架通知函',
+    category: 'FORMAL_NOTICE',
+    version: 1,
+    subject_template: '[IP / DMCA Copyright Infringement Notice] {{game_name}} vs {{target_name}} ({{complaint_no}})',
+    body_template: `FORMAL COPYRIGHT / IP INFRINGEMENT TAKEDOWN NOTICE (DMCA 17 U.S.C. § 512(c)(3))
+
+To: {{platform_group_name}} — {{route_service_name}} Legal / Intellectual Property Team
+Reference No.: {{complaint_no}} (Case No.: {{case_no}})
+Date: {{date_iso}}
+
+1. Rights Holder / Complainant Information
+- Rights Holder / Legal Entity: {{complainant_name}}
+- Registration / ID No.: {{complainant_id_no}}
+- Contact Person: {{contact_name}}
+- Email: {{contact_email}}
+- Telephone: {{contact_phone}}
+- Mailing Address: {{complainant_address}}
+{{agent_section_en}}
+
+2. Identification of the Copyrighted / Protected Original Work
+- Official Game Title: {{game_name}}
+- Official Store / Website URL: {{game_official_website}}
+- Ownership Registrations / Earliest Publication Proof:
+{{rights_list_en}}
+
+3. Identification of the Infringing App(s) on {{route_service_name}}
+The following app listing(s) distribute unauthorized copies of our game build, artwork, UI, audio, icons, or store assets without any license or authorization:
+{{targets_list_en}}
+
+4. Infringement Summary & Side-by-Side Comparison
+- Category: {{fact_type_label}}
+- Summary: {{case_summary}}
+- Itemized Comparison:
+{{targets_comparison_en}}
+
+5. Requested Action
+We respectfully request that {{platform_group_name}} promptly review this notice and remove or disable access to the infringing app(s)/content listed above:
+{{requested_measures}}
+
+6. Mandatory Statutory Statements (17 U.S.C. § 512(c)(3))
+- Good-Faith Belief Statement: I have a good-faith belief that use of the copyrighted material described above on the allegedly infringing app(s)/listing(s) is not authorized by the copyright owner, its agent, or the law.
+- Accuracy & Perjury Statement: I swear, under penalty of perjury, that the information in this notification is accurate and that I am the copyright owner, or am authorized to act on behalf of the owner, of an exclusive right that is allegedly infringed.
+
+7. Supporting Evidence Attached (with SHA-256 Checksums)
+{{attachments_list_en}}
+
+Respectfully submitted,
+
+Electronic / Physical Signature: /s/ {{contact_name}}
+Organization: {{complainant_name}}
+Date: {{date_iso}}`,
+  },
+  {
+    id: 'tpl-gp-ios-trademark-notice',
+    name: 'Google Play / Apple App Store（GP / iOS）英文商标与名称/仿冒争议陈述',
+    category: 'FORMAL_NOTICE',
+    version: 1,
+    subject_template: '[Trademark / App Name Dispute] {{game_name}} vs {{target_name}} ({{complaint_no}})',
+    body_template: `TRADEMARK INFRINGEMENT / APP NAME & IMPERSONATION DISPUTE STATEMENT
+
+To: {{platform_group_name}} — {{route_service_name}} Legal Team
+Reference No.: {{complaint_no}} (Case No.: {{case_no}})
+Date: {{date_iso}}
+
+1. Trademark Owner / Complainant Details
+- Legal Owner Name: {{complainant_name}}
+- Business / ID Registration No.: {{complainant_id_no}}
+- Contact Person: {{contact_name}}
+- Contact Email (may be shared with app developer): {{contact_email}}
+- Telephone: {{contact_phone}}
+- Address: {{complainant_address}}
+{{agent_section_en}}
+
+2. Registered Trademark & Official Game Rights
+- Official Game / Brand Name: {{game_name}}
+- Official Store / Website URL: {{game_official_website}}
+- Trademark Registrations & Proof of Rights:
+{{rights_list_en}}
+
+3. Disputed App(s) / Listing(s) on {{route_service_name}}
+{{targets_list_en}}
+
+4. Nature of Trademark Infringement / Likelihood of Confusion
+- Dispute Category: {{fact_type_label}}
+- Factual Basis: {{case_summary}}
+- Specific Confusion & Impersonation Comparison:
+{{targets_comparison_en}}
+
+5. Requested Remedy
+We request that {{platform_group_name}} remove the infringing app(s) or require immediate removal of our protected trademark/name/icon from the app title, package metadata, icon, and store listing:
+{{requested_measures}}
+
+6. Good-Faith & Perjury Declaration
+I declare, under penalty of perjury, that the trademark owner holds valid rights in the mark(s) identified above, that the disputed use is unauthorized and likely to cause consumer confusion, and that the information provided in this dispute is true and accurate to the best of my knowledge.
+
+7. Supporting Documentation Attached (with SHA-256 Checksums)
+{{attachments_list_en}}
+
+Signature: /s/ {{contact_name}}
+On behalf of: {{complainant_name}}
+Date: {{date_iso}}`,
   },
   {
     id: 'tpl-supplement',
@@ -385,19 +511,34 @@ export function seedInitialData(db: SqliteAdapter): void {
 
   db.transaction(() => {
     for (const g of CATALOG_PKG.groups) {
+      const region = g.id === 'grp-google-play' || g.id === 'grp-apple' ? 'GLOBAL' : 'CN_MAINLAND';
       db.run(
         `INSERT OR IGNORE INTO platform_groups
           (id, name, aliases, region, operator_name, website, notes, created_at, updated_at)
-         VALUES (?, ?, ?, 'CN_MAINLAND', ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         g.id,
         g.name,
         JSON.stringify(g.aliases),
+        region,
         g.operator_name,
         g.website,
         g.notes,
         now,
         now
       );
+      if (g.id === 'grp-apple') {
+        db.run(
+          `UPDATE platform_groups
+           SET name = ?, aliases = ?, region = ?, notes = ?, updated_at = ?
+           WHERE id = ? AND notes LIKE '%中国大陆知识产权邮箱%'`,
+          g.name,
+          JSON.stringify(g.aliases),
+          region,
+          g.notes,
+          now,
+          g.id
+        );
+      }
     }
 
     for (const r of CATALOG_PKG.routes) {

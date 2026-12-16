@@ -113,6 +113,7 @@ export async function hydrateAndEvaluateComplaint(
     platformGroupName: String(group.name),
     routeServiceName: String(route.service_name),
     gameName: String(game?.name || caseRow.title || ''),
+    gameOfficialWebsite: String(game?.official_website || ''),
     complainant: party
       ? {
           name: String(party.name || ''),

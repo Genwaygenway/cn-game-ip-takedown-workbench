@@ -32,26 +32,38 @@ describe('中国游戏维权与侵权下架工作台 - 完整验收测试（GPT 
       fetchFn: (async (url: string | URL) => {
         const u = String(url);
         if (u.includes('itunes.apple.com/search')) {
+          const isUs = u.includes('country=us');
           return new Response(
             JSON.stringify({
-              results: [
-                {
-                  trackName: '星穹纪元（官方正版）',
-                  bundleId: 'com.star.official',
-                  sellerName: '星辰官方发行',
-                  trackViewUrl: 'https://apps.apple.com/cn/app/id1000001',
-                  releaseDate: '2024-01-10T00:00:00Z',
-                  artworkUrl100: 'https://example.com/icon1.png',
-                },
-                {
-                  trackName: '星穹纪元BT变态版',
-                  bundleId: 'com.pirate.starbt',
-                  sellerName: '某盗版壳公司',
-                  trackViewUrl: 'https://apps.apple.com/cn/app/id9999999',
-                  releaseDate: '2026-11-01T00:00:00Z',
-                  artworkUrl100: 'https://example.com/icon2.png',
-                },
-              ],
+              results: isUs
+                ? [
+                    {
+                      trackName: 'Star Era Fake Global',
+                      bundleId: 'com.pirate.starglobal',
+                      sellerName: 'Overseas Clone Ltd',
+                      trackViewUrl: 'https://apps.apple.com/us/app/star-era-fake/id8888888',
+                      releaseDate: '2026-11-15T00:00:00Z',
+                      artworkUrl100: 'https://example.com/icon-us.png',
+                    },
+                  ]
+                : [
+                    {
+                      trackName: '星穹纪元（官方正版）',
+                      bundleId: 'com.star.official',
+                      sellerName: '星辰官方发行',
+                      trackViewUrl: 'https://apps.apple.com/cn/app/id1000001',
+                      releaseDate: '2024-01-10T00:00:00Z',
+                      artworkUrl100: 'https://example.com/icon1.png',
+                    },
+                    {
+                      trackName: '星穹纪元BT变态版',
+                      bundleId: 'com.pirate.starbt',
+                      sellerName: '某盗版壳公司',
+                      trackViewUrl: 'https://apps.apple.com/cn/app/id9999999',
+                      releaseDate: '2026-11-01T00:00:00Z',
+                      artworkUrl100: 'https://example.com/icon2.png',
+                    },
+                  ],
             }),
             { status: 200, headers: { 'Content-Type': 'application/json' } }
           );
@@ -100,7 +112,7 @@ describe('中国游戏维权与侵权下架工作台 - 完整验收测试（GPT 
     assert.ok(body.total >= 35, `Expected >= 35 routes, got ${body.total}`);
 
     const names = body.items.map((r: any) => `${r.group_name} ${r.service_name}`).join('\n');
-    for (const kw of ['小米游戏', '华为应用市场', 'OPPO', 'vivo', '九游', 'TapTap', '腾讯应用宝', '微信小游戏', '抖音小游戏', '好游快爆', '4399', '哔哩哔哩', 'App Store']) {
+    for (const kw of ['小米游戏', '华为应用市场', 'OPPO', 'vivo', '九游', 'TapTap', '腾讯应用宝', '微信小游戏', '抖音小游戏', '好游快爆', '4399', '哔哩哔哩', 'App Store', 'Google Play', 'Apple Legal DMCA']) {
       assert.ok(names.includes(kw), `Missing platform keyword: ${kw}`);
     }
   });
@@ -723,6 +735,172 @@ describe('中国游戏维权与侵权下架工作台 - 完整验收测试（GPT 
     });
     assert.equal((mcpScan?.result as any).isError, false);
     const mcpData = JSON.parse((mcpScan?.result as any).content[0].text);
-    assert.ok(mcpData.leads.length >= 2 && mcpData.shortcuts.length >= 12);
+    assert.ok(mcpData.leads.length >= 3 && mcpData.shortcuts.length >= 14);
+    assert.ok(mcpData.leads.some((l: any) => l.providerId === 'apple_appstore_global'));
+    assert.ok(mcpData.shortcuts.some((s: any) => s.routeId === 'rt-google-play-copyright-dmca'));
+  });
+
+  it('8. Google Play（GP）与 Apple App Store（iOS）全链路：URL 自动识别、英文 DMCA/商标模板自动匹配、条件邮箱护栏与离线导出', async () => {
+    // 1) 目录分类过滤验证（GOOGLE_PLAY & IOS_STORE）
+    const gpRoutes = (await app.inject({ method: 'GET', url: '/api/catalog/routes?category=GOOGLE_PLAY' })).json();
+    assert.equal(gpRoutes.total, 3);
+    const iosRoutes = (await app.inject({ method: 'GET', url: '/api/catalog/routes?category=IOS_STORE' })).json();
+    assert.equal(iosRoutes.total, 5);
+
+    // 2) URL 自动推断 GP 与 iOS（区分全球区与中国区）
+    const inferGp = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/discovery/infer-route',
+        payload: { url: 'https://play.google.com/store/apps/details?id=com.pirate.gpclone&hl=en' },
+      })
+    ).json();
+    assert.equal(inferGp.routeId, 'rt-google-play-copyright-dmca');
+    assert.equal(inferGp.extractedIdentifier, 'com.pirate.gpclone');
+
+    const inferIosGlobal = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/discovery/infer-route',
+        payload: { url: 'https://apps.apple.com/us/app/fake-star-era/id888777666' },
+      })
+    ).json();
+    assert.equal(inferIosGlobal.routeId, 'rt-apple-appstore-global');
+    assert.equal(inferIosGlobal.extractedIdentifier, '888777666');
+
+    const inferIosCn = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/discovery/infer-route',
+        payload: { url: 'https://apps.apple.com/cn/app/fake-cn/id111222333' },
+      })
+    ).json();
+    assert.equal(inferIosCn.routeId, 'rt-apple-appstore-cn');
+    assert.equal(inferIosCn.extractedIdentifier, '111222333');
+
+    // 3) 创建跨 GP & iOS 案件并录入 5 条业务线目标
+    const games = (await app.inject({ method: 'GET', url: '/api/games' })).json();
+    const starGame = games.find((g: any) => g.name === '星穹纪元');
+    const parties = (await app.inject({ method: 'GET', url: '/api/parties' })).json();
+    const starParty = parties.find((p: any) => p.name === '星辰互娱有限公司');
+
+    const gpIosCase = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/cases',
+        payload: {
+          title: '星穹纪元 Google Play & App Store 全球维权案',
+          game_id: starGame.id,
+          complainant_party_id: starParty.id,
+          fact_type: 'UNAUTH_PACKAGE',
+          summary: 'Unauthorized clone distributed on Google Play and Apple App Store copying game art, icon, and brand title.',
+          legal_clause_ids: ['lc-dmca-512c3', 'lc-gp-ios-trademark'],
+          whitelist_checked: true,
+        },
+      })
+    ).json();
+
+    const targetPayloads = [
+      {
+        route_id: 'rt-google-play-copyright-dmca',
+        target_name: 'Star Era GP Pirated Build',
+        raw_url: 'https://play.google.com/store/apps/details?id=com.pirate.gpclone',
+        platform_identifier: 'com.pirate.gpclone',
+        publisher_displayed: 'Clone Studio GP',
+      },
+      {
+        route_id: 'rt-google-play-trademark',
+        target_name: 'Star Era Official TM Clone',
+        raw_url: 'https://play.google.com/store/apps/details?id=com.pirate.gptm',
+        platform_identifier: 'com.pirate.gptm',
+        publisher_displayed: 'Clone Studio GP',
+      },
+      {
+        route_id: 'rt-apple-appstore-global',
+        target_name: 'Star Era iOS Global Clone',
+        raw_url: 'https://apps.apple.com/us/app/star-era-clone/id888777666',
+        platform_identifier: '888777666',
+        publisher_displayed: 'Clone Studio iOS',
+      },
+      {
+        route_id: 'rt-apple-appstore-name-dispute',
+        target_name: 'Star Era App Name Squatter',
+        raw_url: 'https://apps.apple.com/us/app/star-era/id777666555',
+        platform_identifier: '777666555',
+        publisher_displayed: 'Name Squatter LLC',
+      },
+      {
+        route_id: 'rt-apple-dmca-copyright',
+        target_name: 'Star Era iOS DMCA Target',
+        raw_url: 'https://apps.apple.com/us/app/star-era-pirate/id666555444',
+        platform_identifier: '666555444',
+        publisher_displayed: 'Pirate Apps Inc',
+      },
+    ];
+
+    for (const tp of targetPayloads) {
+      const tRes = await app.inject({
+        method: 'POST',
+        url: `/api/cases/${gpIosCase.id}/targets`,
+        payload: tp,
+      });
+      assert.equal(tRes.statusCode, 201);
+    }
+
+    const splitRes = await app.inject({
+      method: 'POST',
+      url: `/api/cases/${gpIosCase.id}/split-complaints`,
+    });
+    assert.equal(splitRes.statusCode, 200);
+    const { complaintIds } = splitRes.json();
+    assert.equal(complaintIds.length, 5);
+
+    const details = await Promise.all(
+      complaintIds.map(async (cid: string) => (await app.inject({ method: 'GET', url: `/api/complaints/${cid}` })).json())
+    );
+
+    const gpDmca = details.find((d: any) => d.route.id === 'rt-google-play-copyright-dmca');
+    const gpTm = details.find((d: any) => d.route.id === 'rt-google-play-trademark');
+    const iosGlobal = details.find((d: any) => d.route.id === 'rt-apple-appstore-global');
+    const iosName = details.find((d: any) => d.route.id === 'rt-apple-appstore-name-dispute');
+    const iosDmca = details.find((d: any) => d.route.id === 'rt-apple-dmca-copyright');
+
+    assert.ok(gpDmca && gpTm && iosGlobal && iosName && iosDmca);
+
+    // 4) 自动选用英文 DMCA / Trademark 模板校验
+    assert.equal(gpDmca.complaint.template_id, 'tpl-gp-ios-dmca-notice');
+    assert.ok(gpDmca.rendered.bodyText.includes('17 U.S.C. § 512(c)(3)'));
+    assert.ok(gpDmca.rendered.bodyText.includes('com.pirate.gpclone'));
+    assert.ok(!gpDmca.rendered.bodyText.includes('888777666')); // 严格跨平台隔离
+
+    assert.equal(gpTm.complaint.template_id, 'tpl-gp-ios-trademark-notice');
+    assert.ok(gpTm.rendered.bodyText.includes('TRADEMARK INFRINGEMENT / APP NAME'));
+
+    assert.equal(iosGlobal.complaint.template_id, 'tpl-gp-ios-dmca-notice');
+    assert.equal(iosName.complaint.template_id, 'tpl-gp-ios-trademark-notice');
+    assert.equal(iosDmca.complaint.template_id, 'tpl-gp-ios-dmca-notice');
+
+    // 5) 通道策略护栏验证：GP DMCA 与 Apple Global 不自动填条件备用邮箱；Apple Legal DMCA 自动填 copyrightnotices@apple.com
+    assert.equal(gpDmca.rendered.toEmail, '');
+    assert.equal(gpDmca.policy.canSendRealEmail, false);
+    assert.equal(iosGlobal.rendered.toEmail, '');
+    assert.equal(iosGlobal.policy.canSendRealEmail, false);
+    assert.equal(iosDmca.rendered.toEmail, 'copyrightnotices@apple.com');
+
+    // 6) GP/iOS 工单一键复制字段包含英文 DMCA 法定声明
+    assert.ok(gpDmca.portalCopyFields.some((f: any) => f.label.includes('DMCA Good-Faith & Perjury Statement')));
+
+    // 7) 离线 PDF / EML / ZIP 导出正常
+    const gpPdf = await app.inject({ method: 'GET', url: `/api/complaints/${gpDmca.complaint.id}/export/pdf` });
+    assert.equal(gpPdf.statusCode, 200);
+    assert.equal(gpPdf.rawPayload.subarray(0, 5).toString('ascii'), '%PDF-');
+
+    const iosEml = await app.inject({ method: 'GET', url: `/api/complaints/${iosDmca.complaint.id}/export/eml` });
+    assert.equal(iosEml.statusCode, 200);
+    assert.ok(iosEml.body.includes('To: copyrightnotices@apple.com'));
+
+    const gpZip = await app.inject({ method: 'GET', url: `/api/complaints/${gpDmca.complaint.id}/export/zip` });
+    assert.equal(gpZip.statusCode, 200);
+    assert.equal(gpZip.rawPayload.subarray(0, 2).toString('ascii'), 'PK');
   });
 });

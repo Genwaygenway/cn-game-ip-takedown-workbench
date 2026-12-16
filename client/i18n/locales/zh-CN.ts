@@ -432,7 +432,8 @@ export const UI_ZH_CN: TranslationDict = {
   'enum.category.CLOUD_GAMING': '云游戏/云电脑',
   'enum.category.PC_STORE': 'PC 商城与启动器',
   'enum.category.CONTENT_SOCIAL': '内容/直播/社交传播',
-  'enum.category.IOS_STORE': 'iOS 渠道（App Store）',
+  'enum.category.IOS_STORE': 'Apple App Store（iOS）',
+  'enum.category.GOOGLE_PLAY': 'Google Play（GP 商店）',
   'enum.category.ECOMMERCE_CLOUDDISK': '电商/网盘/搜索节点',
   'enum.category.HISTORICAL': '历史渠道线索（禁发）',
 

@@ -85,24 +85,35 @@ export function registerComplaintRoutes(app: FastifyInstance, ctx: AppContext): 
         hydrated.caseRow.id
       );
 
-      // 工单一键复制结构化字段包
+      // 工单一键复制结构化字段包（对 Google Play / Apple App Store 自动补充英文表单直贴字段）
+      const routeCategory = String(hydrated.route.category || '');
+      const isGpOrIos = routeCategory === 'GOOGLE_PLAY' || routeCategory === 'IOS_STORE';
       const portalCopyFields = [
-        { label: '投诉/工单标题', value: hydrated.subject },
-        { label: '权利人/投诉主体', value: String(hydrated.party?.name || '') },
-        { label: '证件号/统一社会信用代码', value: String(hydrated.party?.unified_credit_code || '') },
-        { label: '联系人与电话', value: `${String(hydrated.party?.contact_name || '')} / ${String(hydrated.party?.contact_phone || '')}` },
-        { label: '联系邮箱', value: String(hydrated.party?.contact_email || '') },
-        { label: '正版游戏名称', value: String(hydrated.game?.name || '') },
+        { label: isGpOrIos ? 'Dispute Subject / 投诉标题' : '投诉/工单标题', value: hydrated.subject },
+        { label: isGpOrIos ? 'Rights Holder / Legal Name（权利人）' : '权利人/投诉主体', value: String(hydrated.party?.name || '') },
+        { label: isGpOrIos ? 'Registration / ID No.（证件号）' : '证件号/统一社会信用代码', value: String(hydrated.party?.unified_credit_code || '') },
+        { label: isGpOrIos ? 'Contact Name & Phone（联系人与电话）' : '联系人与电话', value: `${String(hydrated.party?.contact_name || '')} / ${String(hydrated.party?.contact_phone || '')}` },
+        { label: isGpOrIos ? 'Contact Email（对外联系邮箱）' : '联系邮箱', value: String(hydrated.party?.contact_email || '') },
+        { label: isGpOrIos ? 'Original Game Title（正版游戏名）' : '正版游戏名称', value: String(hydrated.game?.name || '') },
         {
-          label: '涉侵权目标链接清单',
+          label: isGpOrIos ? 'Infringing Store URL(s)（涉侵权商店链接）' : '涉侵权目标链接清单',
           value: hydrated.targets.map((t) => String(t.raw_url || '')).filter(Boolean).join('\n'),
         },
         {
-          label: '涉侵权包名 / AppID 标识',
+          label: isGpOrIos ? 'Package Name / Apple App ID（包名/App ID）' : '涉侵权包名 / AppID 标识',
           value: hydrated.targets.map((t) => `${String(t.target_name)}: ${String(t.platform_identifier || '-')}`).join('\n'),
         },
-        { label: '请求采取的必要措施', value: String(hydrated.caseRow.requested_measures || '') },
-        { label: '完整投诉正文', value: hydrated.bodyText },
+        ...(isGpOrIos
+          ? [
+              {
+                label: 'DMCA Good-Faith & Perjury Statement（英文法定声明）',
+                value:
+                  'I have a good-faith belief that use of the material in the manner complained of is not authorized by the rights owner, its agent, or the law. I swear, under penalty of perjury, that the information in this notification is accurate and that I am the rights owner, or am authorized to act on behalf of the owner.',
+              },
+            ]
+          : []),
+        { label: isGpOrIos ? 'Requested Action / 请求措施' : '请求采取的必要措施', value: String(hydrated.caseRow.requested_measures || '') },
+        { label: isGpOrIos ? 'Complete Dispute Statement / 完整陈述正文' : '完整投诉正文', value: hydrated.bodyText },
       ];
 
       return {

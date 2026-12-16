@@ -443,7 +443,8 @@ export const UI_ZH_TW: TranslationDict = {
   'enum.category.CLOUD_GAMING': '雲端遊戲',
   'enum.category.PC_STORE': 'PC 商店與啟動器',
   'enum.category.CONTENT_SOCIAL': '內容 / 直播 / 社群媒體',
-  'enum.category.IOS_STORE': 'iOS（中國 App Store）',
+  'enum.category.IOS_STORE': 'Apple App Store（iOS 全球與中國區）',
+  'enum.category.GOOGLE_PLAY': 'Google Play（GP 商店）',
   'enum.category.ECOMMERCE_CLOUDDISK': '電商 / 雲端硬碟 / 搜尋節點',
   'enum.category.HISTORICAL': '歷史封存通路（禁止發信）',
 

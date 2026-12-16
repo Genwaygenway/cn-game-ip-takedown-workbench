@@ -1,7 +1,7 @@
 {
   "name": "cn-game-ip-takedown-workbench",
   "version": "0.2.0",
-  "description": "Local-first open-source workbench (10-language UI, 57 China platform routes) to organize game copyright takedown evidence and export compliant Chinese PDF/.eml/.zip notices offline.",
+  "description": "Local-first open-source workbench (10-language UI, 64 China + Google Play + Apple App Store routes) to organize game copyright takedown evidence and export compliant Chinese/English DMCA PDF/.eml/.zip notices offline.",
   "homepage": "https://genwaygenway.github.io/cn-game-ip-takedown-workbench/",
   "repository": {
     "type": "git",
@@ -14,6 +14,9 @@
     "copyright-protection",
     "game-publishing",
     "anti-piracy",
+    "google-play",
+    "app-store",
+    "dmca",
     "taptap",
     "xiaomi",
     "huawei",

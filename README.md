@@ -1,11 +1,11 @@
 # CN Game IP Takedown Workbench
 
-**English** | [**简体中文**](./README_ZH.md) | [**Live Route Explorer (No Install)**](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/) | [**57-Route Table**](./docs/CATALOG.md)
+**English** | [**简体中文**](./README_ZH.md) | [**Live Route Explorer (No Install)**](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/) | [**64-Route Table**](./docs/CATALOG.md)
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D22.13%20%7C%2024%20LTS-339933.svg)](https://nodejs.org/)
 [![Local First](https://img.shields.io/badge/Architecture-Local--First%20SQLite-4f46e5.svg)](#quick-start)
-[![Live Catalog](https://img.shields.io/badge/Live_Directory-57_CN_Routes-0ea5e9.svg)](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/)
+[![Live Catalog](https://img.shields.io/badge/Live_Directory-64_CN%2BGP%2BiOS_Routes-0ea5e9.svg)](https://genwaygenway.github.io/cn-game-ip-takedown-workbench/)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-genwaygenway-cn-game-ip-takedown-workbench-c2f22a6d)
 
 > **Prepare evidence and platform-specific complaint packages locally.**
@@ -41,7 +41,7 @@ https://github.com/user-attachments/assets/8254cf68-2e4e-452e-9cce-51a4587d695c
 ## Who Is This For (and What It Does Not Do)
 
 **Useful when:**
-- You discovered a suspected unauthorized copy, asset theft, trademark/name clash, or pirated build of your game on a Chinese Android store, game box, mini-game host, emulator, PC store, or China App Store.
+- You discovered a suspected unauthorized copy, asset theft, trademark/name clash, or pirated build of your game on a Chinese Android store, game box, mini-game host, emulator, PC store, **Google Play (GP)**, or **Apple App Store (iOS Global & CN)**.
 - You do not know which specific business unit handles copyright notices (e.g., Xiaomi Game vs. Xiaomi App Store, Huawei online portal vs. conditional frozen-account email, Douyin Mini-Game copyright vs. trademark CC rules).
 - You are an **overseas indie developer** without a Chinese software copyright registration (软著) or ISBN (版号) and want to organize overseas release proof into a structured Chinese-language notice.
 
@@ -73,17 +73,17 @@ This workbench includes:
 
 ## Key Capabilities
 
-1. **Community-Maintained China Platform Directory ([catalog/cn-game-platforms.json](./catalog/cn-game-platforms.json))**
-   - **31 platform groups, 57 service-specific business-line records** (Xiaomi, Huawei, OPPO/HeyTap, vivo, Honor, TapTap, 9Game, Tencent MyApp / WeChat Mini-Game / QQ Mini-Game / WeGame / Tencent Ads, Douyin Mini-Game / Ocean Engine, 4399, Hykb/3839, Bilibili, 7723, Kuaishou, Alipay, Apple App Store CN, etc.).
+1. **Community-Maintained Platform Directory ([catalog/cn-game-platforms.json](./catalog/cn-game-platforms.json))**
+   - **32 platform groups, 64 service-specific business-line records** covering mainland China stores (Xiaomi, Huawei, OPPO/HeyTap, vivo, Honor, TapTap, 9Game, Tencent MyApp / WeChat Mini-Game / QQ Mini-Game / WeGame / Tencent Ads, Douyin Mini-Game / Ocean Engine, 4399, Hykb/3839, Bilibili, 7723, Kuaishou, Alipay) plus **Google Play (Copyright/DMCA, Registered Trademark, Impersonation/Copycat)** and **Apple App Store (iOS CN, Global Content Dispute, App Name Dispute, Legal DMCA `copyrightnotices@apple.com`, Search Ads)**.
    - Separately tracks **routing strategy** (direct email, required CC, single-select alternative, portal-only, portal-primary with conditional email fallback), **verification status**, and **operational status**. Not every record is verified or directly emailable—unverified and historical routes are blocked from direct SMTP sending.
 2. **Evidence Vault, Isolation & Compliance Guardrails**
    - Content-addressed local storage (`data/blobs/<sha256>`) with sensitivity tags (`INTERNAL_ONLY` files are blocked from external export).
    - Authorized-channel whitelist check to help prevent accidental takedowns of legitimate publishing partners.
-   - Splits one multi-platform case into strictly isolated per-service complaints.
+   - Splits one multi-platform case into strictly isolated per-service complaints — automatically selecting **Simplified Chinese notices** for mainland China platforms and **English DMCA (17 U.S.C. § 512(c)(3)) / Trademark Dispute templates** for Google Play and global iOS App Store routes.
    - Immutable submission snapshots bound to `payload_hash`—editing recipients, text, or attachments automatically invalidates prior approval.
-   - Offline export of **formal Chinese PDF letters** (leaving a clean signature/seal box; never forging stamps), **RFC-5322 `.eml` drafts**, **per-platform `.zip` submission kits** (with `manifest.json`), and **one-click portal field copy**.
+   - Offline export of **formal PDF letters** (leaving a clean signature/seal box; never forging stamps), **RFC-5322 `.eml` drafts**, **per-platform `.zip` submission kits** (with `manifest.json`), and **one-click portal field copy**.
 3. **Compliant Shallow Discovery + Extensible `DiscoveryProvider` Plugin API**
-   - Uses official public Apple iTunes Search API (`country=cn`) and Steam Store search API with automatic whitelist flagging, plus public search shortcuts for major Chinese channels and URL-to-route auto-inference.
+   - Uses official public Apple iTunes Search API (`country=cn` & `country=us`) and Steam Store search API with automatic whitelist flagging, plus public search shortcuts for Google Play, Apple App Store, and major Chinese channels, with URL-to-route auto-inference (including `play.google.com` package IDs and `apps.apple.com` region/App ID detection).
    - Does **not** bypass logins, CAPTCHAs, or anti-bot protections. Deeper monitoring can be added via the `DiscoveryProvider` interface in [server/services/discovery.ts](./server/services/discovery.ts).
 4. **Built-in Stdio MCP Server & AI Skill**
    - Exposes 9 structured MCP tools in [server/mcp.ts](./server/mcp.ts) (see [skills/game-ip-takedown/SKILL.md](./skills/game-ip-takedown/SKILL.md)).

@@ -86,6 +86,42 @@ export const appleAppStoreCnProvider: DiscoveryProvider = {
 };
 
 /**
+ * 2. 内置浅层适配器：Apple App Store 全球/美国区官方公开搜索 API
+ */
+export const appleAppStoreGlobalProvider: DiscoveryProvider = {
+  id: 'apple_appstore_global',
+  name: 'Apple App Store（全球/美区官方公开 API）',
+  description: '调用苹果官方公开 iTunes Search API（country=us）按游戏名称/关键词浅层检索海外 iOS App Store 应用。',
+  kind: 'PUBLIC_API',
+  defaultEnabled: true,
+  async scan({ keyword, limit, fetchFn }) {
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(keyword)}&country=us&lang=en_us&entity=software&limit=${Math.min(limit, 25)}`;
+    const res = await fetchFn(url, {
+      headers: { 'User-Agent': 'CN-Game-IP-Takedown-Workbench/1.0' },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) {
+      throw new Error(`Apple iTunes Global API HTTP ${res.status}`);
+    }
+    const json = (await res.json()) as { results?: Array<Record<string, unknown>> };
+    return (json.results || []).map((item) => ({
+      providerId: 'apple_appstore_global',
+      providerName: 'Apple App Store（全球/美区官方 API）',
+      routeId: 'rt-apple-appstore-global',
+      platformName: 'Apple App Store（全球/海外区）',
+      targetName: String(item.trackName || ''),
+      targetType: 'APP_PACKAGE',
+      rawUrl: String(item.trackViewUrl || ''),
+      platformIdentifier: String(item.bundleId || item.trackId || ''),
+      publisherDisplayed: String(item.sellerName || item.artistName || ''),
+      releaseDate: String(item.releaseDate || '').slice(0, 10),
+      iconUrl: String(item.artworkUrl100 || item.artworkUrl60 || ''),
+      summary: String(item.description || '').slice(0, 120),
+    }));
+  },
+};
+
+/**
  * 2. 内置浅层适配器：Steam 商店官方公开检索接口（用于核对正版首发或发现 PC 端同名搬运）
  */
 export const steamStoreProvider: DiscoveryProvider = {
@@ -129,6 +165,7 @@ export class DiscoveryRegistry {
 
   constructor() {
     this.register(appleAppStoreCnProvider);
+    this.register(appleAppStoreGlobalProvider);
     this.register(steamStoreProvider);
   }
 
@@ -172,6 +209,22 @@ export function applyWhitelistFlag(
 export function buildChannelSearchMatrix(keyword: string): ChannelSearchShortcut[] {
   const q = encodeURIComponent(keyword.trim());
   const defs: Array<{ routeId: string; platformName: string; category: string; direct: string; domain: string; note: string }> = [
+    {
+      routeId: 'rt-google-play-copyright-dmca',
+      platformName: 'Google Play（GP 全球应用商店）',
+      category: 'Google Play（GP）',
+      direct: `https://play.google.com/store/search?q=${q}&c=apps`,
+      domain: 'play.google.com',
+      note: 'Google Play 公开检索，发现疑似应用后复制 play.google.com/store/apps/details?id=com.xxx 链接，支持自动识别包名',
+    },
+    {
+      routeId: 'rt-apple-appstore-global',
+      platformName: 'Apple App Store（iOS 全球与多区网页查）',
+      category: 'Apple App Store（iOS）',
+      direct: `https://www.apple.com/us/search/${q}?src=serp`,
+      domain: 'apps.apple.com',
+      note: '除上方官方 iTunes API 自动排查中国区/美区外，亦可通过站内检索核查日/韩/欧等多区 App Store 链接（含 /id 数字编号）',
+    },
     {
       routeId: 'rt-taptap-game',
       platformName: 'TapTap 游戏',
@@ -333,8 +386,22 @@ export function inferRouteFromUrl(rawUrl: string): {
   if (low.includes('bilibili.com/video')) {
     return { routeId: 'rt-bilibili-community', platformHint: 'B站社区视频', extractedIdentifier: matchId(/\/video\/(BV[a-zA-Z0-9]+)/i) };
   }
-  if (low.includes('apps.apple.com')) {
-    return { routeId: 'rt-apple-appstore-cn', platformHint: 'Apple App Store（中国区）', extractedIdentifier: matchId(/\/id(\d+)/i) };
+  if (low.includes('play.google.com')) {
+    return {
+      routeId: 'rt-google-play-copyright-dmca',
+      platformHint: 'Google Play（GP 版权/DMCA，商标争议可切换至 rt-google-play-trademark）',
+      extractedIdentifier: matchId(/[?&]id=([a-zA-Z0-9._-]+)/),
+    };
+  }
+  if (low.includes('apps.apple.com') || low.includes('itunes.apple.com')) {
+    const isCnStore = /apple\.com\/cn\//i.test(url);
+    return {
+      routeId: isCnStore ? 'rt-apple-appstore-cn' : 'rt-apple-appstore-global',
+      platformHint: isCnStore
+        ? 'Apple App Store（iOS 中国区）'
+        : 'Apple App Store（iOS 全球/海外区，名称争议可切换至 rt-apple-appstore-name-dispute）',
+      extractedIdentifier: matchId(/\/id(\d+)/i),
+    };
   }
   if (low.includes('steampowered.com') || low.includes('steamchina.com')) {
     return { routeId: 'rt-steam-china', platformHint: '蒸汽平台 / Steam', extractedIdentifier: matchId(/\/app\/(\d+)/) };
